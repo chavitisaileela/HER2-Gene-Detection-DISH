@@ -1,0 +1,1564 @@
+{
+  "image_file": "sample_borderline_patient_c003.png",
+  "mode": "borderline",
+  "image_size": [
+    1500,
+    1500
+  ],
+  "total_cells": 25,
+  "total_her2": 89,
+  "total_cep17": 50,
+  "her2_cep17_ratio": 1.78,
+  "avg_her2_per_cell": 3.56,
+  "status": "NEGATIVE",
+  "cells": [
+    {
+      "gt_cell_id": 1,
+      "center": [
+        103,
+        516
+      ],
+      "bbox": [
+        66,
+        477,
+        75,
+        79
+      ],
+      "rx": 39,
+      "ry": 37,
+      "angle": 99,
+      "area": 4647,
+      "her2_signals": [
+        {
+          "pos": [
+            83,
+            516
+          ],
+          "radius": 3
+        },
+        {
+          "pos": [
+            94,
+            541
+          ],
+          "radius": 3
+        },
+        {
+          "pos": [
+            110,
+            529
+          ],
+          "radius": 3
+        }
+      ],
+      "cep17_signals": [
+        {
+          "pos": [
+            105,
+            508
+          ],
+          "radius": 4
+        },
+        {
+          "pos": [
+            80,
+            505
+          ],
+          "radius": 4
+        }
+      ],
+      "her2_count": 3,
+      "cep17_count": 2
+    },
+    {
+      "gt_cell_id": 2,
+      "center": [
+        1167,
+        554
+      ],
+      "bbox": [
+        1129,
+        522,
+        77,
+        65
+      ],
+      "rx": 38,
+      "ry": 32,
+      "angle": 15,
+      "area": 3920,
+      "her2_signals": [
+        {
+          "pos": [
+            1166,
+            548
+          ],
+          "radius": 3
+        },
+        {
+          "pos": [
+            1171,
+            541
+          ],
+          "radius": 3
+        },
+        {
+          "pos": [
+            1189,
+            542
+          ],
+          "radius": 3
+        }
+      ],
+      "cep17_signals": [
+        {
+          "pos": [
+            1191,
+            553
+          ],
+          "radius": 3
+        },
+        {
+          "pos": [
+            1158,
+            572
+          ],
+          "radius": 3
+        }
+      ],
+      "her2_count": 3,
+      "cep17_count": 2
+    },
+    {
+      "gt_cell_id": 3,
+      "center": [
+        633,
+        711
+      ],
+      "bbox": [
+        595,
+        673,
+        77,
+        77
+      ],
+      "rx": 38,
+      "ry": 38,
+      "angle": 34,
+      "area": 4658,
+      "her2_signals": [
+        {
+          "pos": [
+            612,
+            704
+          ],
+          "radius": 4
+        },
+        {
+          "pos": [
+            626,
+            703
+          ],
+          "radius": 3
+        },
+        {
+          "pos": [
+            651,
+            691
+          ],
+          "radius": 4
+        }
+      ],
+      "cep17_signals": [
+        {
+          "pos": [
+            643,
+            703
+          ],
+          "radius": 3
+        },
+        {
+          "pos": [
+            636,
+            714
+          ],
+          "radius": 4
+        }
+      ],
+      "her2_count": 3,
+      "cep17_count": 2
+    },
+    {
+      "gt_cell_id": 4,
+      "center": [
+        1209,
+        874
+      ],
+      "bbox": [
+        1175,
+        831,
+        69,
+        87
+      ],
+      "rx": 34,
+      "ry": 43,
+      "angle": 0,
+      "area": 4713,
+      "her2_signals": [
+        {
+          "pos": [
+            1219,
+            890
+          ],
+          "radius": 4
+        },
+        {
+          "pos": [
+            1190,
+            893
+          ],
+          "radius": 3
+        },
+        {
+          "pos": [
+            1194,
+            877
+          ],
+          "radius": 3
+        }
+      ],
+      "cep17_signals": [
+        {
+          "pos": [
+            1203,
+            862
+          ],
+          "radius": 3
+        },
+        {
+          "pos": [
+            1201,
+            902
+          ],
+          "radius": 3
+        }
+      ],
+      "her2_count": 3,
+      "cep17_count": 2
+    },
+    {
+      "gt_cell_id": 5,
+      "center": [
+        1276,
+        655
+      ],
+      "bbox": [
+        1237,
+        616,
+        79,
+        79
+      ],
+      "rx": 41,
+      "ry": 37,
+      "angle": 129,
+      "area": 4863,
+      "her2_signals": [
+        {
+          "pos": [
+            1272,
+            669
+          ],
+          "radius": 3
+        },
+        {
+          "pos": [
+            1251,
+            655
+          ],
+          "radius": 3
+        },
+        {
+          "pos": [
+            1275,
+            629
+          ],
+          "radius": 3
+        },
+        {
+          "pos": [
+            1285,
+            636
+          ],
+          "radius": 4
+        }
+      ],
+      "cep17_signals": [
+        {
+          "pos": [
+            1262,
+            634
+          ],
+          "radius": 4
+        },
+        {
+          "pos": [
+            1289,
+            675
+          ],
+          "radius": 4
+        }
+      ],
+      "her2_count": 4,
+      "cep17_count": 2
+    },
+    {
+      "gt_cell_id": 6,
+      "center": [
+        649,
+        393
+      ],
+      "bbox": [
+        617,
+        346,
+        65,
+        95
+      ],
+      "rx": 47,
+      "ry": 32,
+      "angle": 91,
+      "area": 4846,
+      "her2_signals": [
+        {
+          "pos": [
+            629,
+            405
+          ],
+          "radius": 3
+        },
+        {
+          "pos": [
+            655,
+            390
+          ],
+          "radius": 3
+        },
+        {
+          "pos": [
+            627,
+            395
+          ],
+          "radius": 4
+        },
+        {
+          "pos": [
+            640,
+            415
+          ],
+          "radius": 4
+        }
+      ],
+      "cep17_signals": [
+        {
+          "pos": [
+            649,
+            409
+          ],
+          "radius": 3
+        },
+        {
+          "pos": [
+            631,
+            386
+          ],
+          "radius": 4
+        }
+      ],
+      "her2_count": 4,
+      "cep17_count": 2
+    },
+    {
+      "gt_cell_id": 7,
+      "center": [
+        673,
+        871
+      ],
+      "bbox": [
+        644,
+        833,
+        59,
+        77
+      ],
+      "rx": 39,
+      "ry": 28,
+      "angle": 75,
+      "area": 3536,
+      "her2_signals": [
+        {
+          "pos": [
+            688,
+            856
+          ],
+          "radius": 3
+        },
+        {
+          "pos": [
+            682,
+            880
+          ],
+          "radius": 4
+        },
+        {
+          "pos": [
+            685,
+            892
+          ],
+          "radius": 4
+        },
+        {
+          "pos": [
+            673,
+            877
+          ],
+          "radius": 4
+        }
+      ],
+      "cep17_signals": [
+        {
+          "pos": [
+            662,
+            869
+          ],
+          "radius": 3
+        },
+        {
+          "pos": [
+            664,
+            858
+          ],
+          "radius": 4
+        }
+      ],
+      "her2_count": 4,
+      "cep17_count": 2
+    },
+    {
+      "gt_cell_id": 8,
+      "center": [
+        1054,
+        348
+      ],
+      "bbox": [
+        1009,
+        314,
+        91,
+        69
+      ],
+      "rx": 45,
+      "ry": 34,
+      "angle": 177,
+      "area": 4929,
+      "her2_signals": [
+        {
+          "pos": [
+            1069,
+            342
+          ],
+          "radius": 4
+        },
+        {
+          "pos": [
+            1029,
+            359
+          ],
+          "radius": 3
+        },
+        {
+          "pos": [
+            1055,
+            343
+          ],
+          "radius": 4
+        },
+        {
+          "pos": [
+            1066,
+            359
+          ],
+          "radius": 4
+        }
+      ],
+      "cep17_signals": [
+        {
+          "pos": [
+            1036,
+            338
+          ],
+          "radius": 4
+        },
+        {
+          "pos": [
+            1045,
+            338
+          ],
+          "radius": 4
+        }
+      ],
+      "her2_count": 4,
+      "cep17_count": 2
+    },
+    {
+      "gt_cell_id": 9,
+      "center": [
+        447,
+        1060
+      ],
+      "bbox": [
+        407,
+        1020,
+        81,
+        81
+      ],
+      "rx": 40,
+      "ry": 40,
+      "angle": 75,
+      "area": 5157,
+      "her2_signals": [
+        {
+          "pos": [
+            455,
+            1084
+          ],
+          "radius": 4
+        },
+        {
+          "pos": [
+            463,
+            1083
+          ],
+          "radius": 4
+        },
+        {
+          "pos": [
+            451,
+            1072
+          ],
+          "radius": 3
+        },
+        {
+          "pos": [
+            433,
+            1036
+          ],
+          "radius": 4
+        }
+      ],
+      "cep17_signals": [
+        {
+          "pos": [
+            443,
+            1050
+          ],
+          "radius": 4
+        },
+        {
+          "pos": [
+            458,
+            1042
+          ],
+          "radius": 4
+        }
+      ],
+      "her2_count": 4,
+      "cep17_count": 2
+    },
+    {
+      "gt_cell_id": 10,
+      "center": [
+        751,
+        623
+      ],
+      "bbox": [
+        715,
+        581,
+        73,
+        85
+      ],
+      "rx": 47,
+      "ry": 29,
+      "angle": 124,
+      "area": 4400,
+      "her2_signals": [
+        {
+          "pos": [
+            745,
+            627
+          ],
+          "radius": 3
+        },
+        {
+          "pos": [
+            748,
+            597
+          ],
+          "radius": 4
+        },
+        {
+          "pos": [
+            757,
+            643
+          ],
+          "radius": 4
+        },
+        {
+          "pos": [
+            763,
+            594
+          ],
+          "radius": 3
+        }
+      ],
+      "cep17_signals": [
+        {
+          "pos": [
+            757,
+            623
+          ],
+          "radius": 3
+        },
+        {
+          "pos": [
+            726,
+            643
+          ],
+          "radius": 3
+        }
+      ],
+      "her2_count": 4,
+      "cep17_count": 2
+    },
+    {
+      "gt_cell_id": 11,
+      "center": [
+        655,
+        128
+      ],
+      "bbox": [
+        615,
+        97,
+        81,
+        63
+      ],
+      "rx": 40,
+      "ry": 31,
+      "angle": 169,
+      "area": 4004,
+      "her2_signals": [
+        {
+          "pos": [
+            671,
+            139
+          ],
+          "radius": 3
+        },
+        {
+          "pos": [
+            661,
+            146
+          ],
+          "radius": 4
+        },
+        {
+          "pos": [
+            634,
+            140
+          ],
+          "radius": 3
+        }
+      ],
+      "cep17_signals": [
+        {
+          "pos": [
+            660,
+            138
+          ],
+          "radius": 4
+        },
+        {
+          "pos": [
+            663,
+            124
+          ],
+          "radius": 3
+        }
+      ],
+      "her2_count": 3,
+      "cep17_count": 2
+    },
+    {
+      "gt_cell_id": 12,
+      "center": [
+        1067,
+        100
+      ],
+      "bbox": [
+        1035,
+        63,
+        65,
+        75
+      ],
+      "rx": 32,
+      "ry": 37,
+      "angle": 13,
+      "area": 3825,
+      "her2_signals": [
+        {
+          "pos": [
+            1061,
+            113
+          ],
+          "radius": 3
+        },
+        {
+          "pos": [
+            1088,
+            103
+          ],
+          "radius": 4
+        },
+        {
+          "pos": [
+            1051,
+            115
+          ],
+          "radius": 3
+        },
+        {
+          "pos": [
+            1079,
+            84
+          ],
+          "radius": 4
+        }
+      ],
+      "cep17_signals": [
+        {
+          "pos": [
+            1073,
+            92
+          ],
+          "radius": 4
+        },
+        {
+          "pos": [
+            1057,
+            102
+          ],
+          "radius": 3
+        }
+      ],
+      "her2_count": 4,
+      "cep17_count": 2
+    },
+    {
+      "gt_cell_id": 13,
+      "center": [
+        1295,
+        1247
+      ],
+      "bbox": [
+        1259,
+        1207,
+        73,
+        81
+      ],
+      "rx": 36,
+      "ry": 40,
+      "angle": 161,
+      "area": 4627,
+      "her2_signals": [
+        {
+          "pos": [
+            1290,
+            1273
+          ],
+          "radius": 4
+        },
+        {
+          "pos": [
+            1304,
+            1268
+          ],
+          "radius": 3
+        },
+        {
+          "pos": [
+            1300,
+            1225
+          ],
+          "radius": 3
+        },
+        {
+          "pos": [
+            1289,
+            1254
+          ],
+          "radius": 3
+        }
+      ],
+      "cep17_signals": [
+        {
+          "pos": [
+            1277,
+            1243
+          ],
+          "radius": 4
+        },
+        {
+          "pos": [
+            1320,
+            1244
+          ],
+          "radius": 4
+        }
+      ],
+      "her2_count": 4,
+      "cep17_count": 2
+    },
+    {
+      "gt_cell_id": 14,
+      "center": [
+        377,
+        795
+      ],
+      "bbox": [
+        337,
+        753,
+        81,
+        85
+      ],
+      "rx": 42,
+      "ry": 40,
+      "angle": 97,
+      "area": 5397,
+      "her2_signals": [
+        {
+          "pos": [
+            400,
+            794
+          ],
+          "radius": 4
+        },
+        {
+          "pos": [
+            366,
+            801
+          ],
+          "radius": 4
+        },
+        {
+          "pos": [
+            370,
+            788
+          ],
+          "radius": 4
+        },
+        {
+          "pos": [
+            355,
+            784
+          ],
+          "radius": 4
+        }
+      ],
+      "cep17_signals": [
+        {
+          "pos": [
+            380,
+            805
+          ],
+          "radius": 3
+        },
+        {
+          "pos": [
+            388,
+            778
+          ],
+          "radius": 3
+        }
+      ],
+      "her2_count": 4,
+      "cep17_count": 2
+    },
+    {
+      "gt_cell_id": 15,
+      "center": [
+        1173,
+        965
+      ],
+      "bbox": [
+        1133,
+        929,
+        81,
+        73
+      ],
+      "rx": 35,
+      "ry": 41,
+      "angle": 108,
+      "area": 4619,
+      "her2_signals": [
+        {
+          "pos": [
+            1178,
+            971
+          ],
+          "radius": 3
+        },
+        {
+          "pos": [
+            1164,
+            986
+          ],
+          "radius": 3
+        },
+        {
+          "pos": [
+            1181,
+            978
+          ],
+          "radius": 4
+        }
+      ],
+      "cep17_signals": [
+        {
+          "pos": [
+            1195,
+            977
+          ],
+          "radius": 4
+        },
+        {
+          "pos": [
+            1198,
+            955
+          ],
+          "radius": 4
+        }
+      ],
+      "her2_count": 3,
+      "cep17_count": 2
+    },
+    {
+      "gt_cell_id": 16,
+      "center": [
+        769,
+        157
+      ],
+      "bbox": [
+        740,
+        115,
+        59,
+        85
+      ],
+      "rx": 42,
+      "ry": 29,
+      "angle": 85,
+      "area": 3941,
+      "her2_signals": [
+        {
+          "pos": [
+            765,
+            168
+          ],
+          "radius": 4
+        },
+        {
+          "pos": [
+            749,
+            145
+          ],
+          "radius": 4
+        },
+        {
+          "pos": [
+            789,
+            161
+          ],
+          "radius": 4
+        }
+      ],
+      "cep17_signals": [
+        {
+          "pos": [
+            773,
+            187
+          ],
+          "radius": 3
+        },
+        {
+          "pos": [
+            767,
+            140
+          ],
+          "radius": 4
+        }
+      ],
+      "her2_count": 3,
+      "cep17_count": 2
+    },
+    {
+      "gt_cell_id": 17,
+      "center": [
+        316,
+        623
+      ],
+      "bbox": [
+        272,
+        581,
+        89,
+        85
+      ],
+      "rx": 44,
+      "ry": 42,
+      "angle": 161,
+      "area": 5931,
+      "her2_signals": [
+        {
+          "pos": [
+            326,
+            609
+          ],
+          "radius": 3
+        },
+        {
+          "pos": [
+            341,
+            623
+          ],
+          "radius": 4
+        },
+        {
+          "pos": [
+            331,
+            641
+          ],
+          "radius": 3
+        }
+      ],
+      "cep17_signals": [
+        {
+          "pos": [
+            321,
+            637
+          ],
+          "radius": 4
+        },
+        {
+          "pos": [
+            308,
+            639
+          ],
+          "radius": 3
+        }
+      ],
+      "her2_count": 3,
+      "cep17_count": 2
+    },
+    {
+      "gt_cell_id": 18,
+      "center": [
+        470,
+        1252
+      ],
+      "bbox": [
+        432,
+        1219,
+        77,
+        67
+      ],
+      "rx": 40,
+      "ry": 30,
+      "angle": 150,
+      "area": 3885,
+      "her2_signals": [
+        {
+          "pos": [
+            446,
+            1260
+          ],
+          "radius": 3
+        },
+        {
+          "pos": [
+            474,
+            1272
+          ],
+          "radius": 3
+        },
+        {
+          "pos": [
+            467,
+            1252
+          ],
+          "radius": 3
+        }
+      ],
+      "cep17_signals": [
+        {
+          "pos": [
+            493,
+            1250
+          ],
+          "radius": 3
+        },
+        {
+          "pos": [
+            458,
+            1246
+          ],
+          "radius": 3
+        }
+      ],
+      "her2_count": 3,
+      "cep17_count": 2
+    },
+    {
+      "gt_cell_id": 19,
+      "center": [
+        859,
+        424
+      ],
+      "bbox": [
+        820,
+        389,
+        79,
+        71
+      ],
+      "rx": 43,
+      "ry": 31,
+      "angle": 35,
+      "area": 4289,
+      "her2_signals": [
+        {
+          "pos": [
+            848,
+            420
+          ],
+          "radius": 4
+        },
+        {
+          "pos": [
+            870,
+            423
+          ],
+          "radius": 3
+        },
+        {
+          "pos": [
+            856,
+            426
+          ],
+          "radius": 4
+        }
+      ],
+      "cep17_signals": [
+        {
+          "pos": [
+            852,
+            406
+          ],
+          "radius": 3
+        },
+        {
+          "pos": [
+            884,
+            431
+          ],
+          "radius": 3
+        }
+      ],
+      "her2_count": 3,
+      "cep17_count": 2
+    },
+    {
+      "gt_cell_id": 20,
+      "center": [
+        1364,
+        151
+      ],
+      "bbox": [
+        1322,
+        108,
+        85,
+        87
+      ],
+      "rx": 44,
+      "ry": 41,
+      "angle": 47,
+      "area": 5779,
+      "her2_signals": [
+        {
+          "pos": [
+            1342,
+            164
+          ],
+          "radius": 3
+        },
+        {
+          "pos": [
+            1380,
+            155
+          ],
+          "radius": 3
+        },
+        {
+          "pos": [
+            1361,
+            123
+          ],
+          "radius": 3
+        },
+        {
+          "pos": [
+            1342,
+            130
+          ],
+          "radius": 4
+        }
+      ],
+      "cep17_signals": [
+        {
+          "pos": [
+            1377,
+            145
+          ],
+          "radius": 4
+        },
+        {
+          "pos": [
+            1344,
+            149
+          ],
+          "radius": 3
+        }
+      ],
+      "her2_count": 4,
+      "cep17_count": 2
+    },
+    {
+      "gt_cell_id": 21,
+      "center": [
+        1264,
+        1065
+      ],
+      "bbox": [
+        1220,
+        1033,
+        89,
+        65
+      ],
+      "rx": 32,
+      "ry": 44,
+      "angle": 88,
+      "area": 4540,
+      "her2_signals": [
+        {
+          "pos": [
+            1295,
+            1065
+          ],
+          "radius": 3
+        },
+        {
+          "pos": [
+            1278,
+            1060
+          ],
+          "radius": 3
+        },
+        {
+          "pos": [
+            1262,
+            1052
+          ],
+          "radius": 3
+        }
+      ],
+      "cep17_signals": [
+        {
+          "pos": [
+            1254,
+            1051
+          ],
+          "radius": 3
+        },
+        {
+          "pos": [
+            1284,
+            1077
+          ],
+          "radius": 3
+        }
+      ],
+      "her2_count": 3,
+      "cep17_count": 2
+    },
+    {
+      "gt_cell_id": 22,
+      "center": [
+        144,
+        1109
+      ],
+      "bbox": [
+        104,
+        1080,
+        81,
+        59
+      ],
+      "rx": 41,
+      "ry": 28,
+      "angle": 167,
+      "area": 3712,
+      "her2_signals": [
+        {
+          "pos": [
+            171,
+            1113
+          ],
+          "radius": 4
+        },
+        {
+          "pos": [
+            149,
+            1124
+          ],
+          "radius": 4
+        },
+        {
+          "pos": [
+            125,
+            1124
+          ],
+          "radius": 3
+        },
+        {
+          "pos": [
+            122,
+            1117
+          ],
+          "radius": 4
+        }
+      ],
+      "cep17_signals": [
+        {
+          "pos": [
+            137,
+            1107
+          ],
+          "radius": 3
+        },
+        {
+          "pos": [
+            157,
+            1095
+          ],
+          "radius": 3
+        }
+      ],
+      "her2_count": 4,
+      "cep17_count": 2
+    },
+    {
+      "gt_cell_id": 23,
+      "center": [
+        94,
+        882
+      ],
+      "bbox": [
+        52,
+        840,
+        85,
+        85
+      ],
+      "rx": 42,
+      "ry": 42,
+      "angle": 28,
+      "area": 5668,
+      "her2_signals": [
+        {
+          "pos": [
+            98,
+            854
+          ],
+          "radius": 4
+        },
+        {
+          "pos": [
+            110,
+            861
+          ],
+          "radius": 3
+        },
+        {
+          "pos": [
+            106,
+            894
+          ],
+          "radius": 3
+        },
+        {
+          "pos": [
+            92,
+            869
+          ],
+          "radius": 4
+        }
+      ],
+      "cep17_signals": [
+        {
+          "pos": [
+            76,
+            862
+          ],
+          "radius": 3
+        },
+        {
+          "pos": [
+            96,
+            889
+          ],
+          "radius": 4
+        }
+      ],
+      "her2_count": 4,
+      "cep17_count": 2
+    },
+    {
+      "gt_cell_id": 24,
+      "center": [
+        1371,
+        1067
+      ],
+      "bbox": [
+        1337,
+        1033,
+        69,
+        69
+      ],
+      "rx": 33,
+      "ry": 35,
+      "angle": 42,
+      "area": 3727,
+      "her2_signals": [
+        {
+          "pos": [
+            1373,
+            1064
+          ],
+          "radius": 3
+        },
+        {
+          "pos": [
+            1358,
+            1087
+          ],
+          "radius": 3
+        },
+        {
+          "pos": [
+            1364,
+            1078
+          ],
+          "radius": 4
+        },
+        {
+          "pos": [
+            1360,
+            1052
+          ],
+          "radius": 4
+        }
+      ],
+      "cep17_signals": [
+        {
+          "pos": [
+            1390,
+            1074
+          ],
+          "radius": 3
+        },
+        {
+          "pos": [
+            1391,
+            1057
+          ],
+          "radius": 4
+        }
+      ],
+      "her2_count": 4,
+      "cep17_count": 2
+    },
+    {
+      "gt_cell_id": 25,
+      "center": [
+        100,
+        141
+      ],
+      "bbox": [
+        66,
+        97,
+        69,
+        89
+      ],
+      "rx": 33,
+      "ry": 45,
+      "angle": 162,
+      "area": 4775,
+      "her2_signals": [
+        {
+          "pos": [
+            89,
+            162
+          ],
+          "radius": 4
+        },
+        {
+          "pos": [
+            89,
+            150
+          ],
+          "radius": 4
+        },
+        {
+          "pos": [
+            98,
+            160
+          ],
+          "radius": 4
+        },
+        {
+          "pos": [
+            85,
+            134
+          ],
+          "radius": 4
+        }
+      ],
+      "cep17_signals": [
+        {
+          "pos": [
+            95,
+            140
+          ],
+          "radius": 4
+        },
+        {
+          "pos": [
+            115,
+            166
+          ],
+          "radius": 4
+        }
+      ],
+      "her2_count": 4,
+      "cep17_count": 2
+    }
+  ]
+}
