@@ -16,11 +16,118 @@
         }
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
         body { background-color: #f1f3f6; color: #202124; padding: 24px; }
-        .container { max-width: 1260px; margin: 0 auto; background: #fff; border-radius: 10px; box-shadow: 0 2px 12px rgba(0,0,0,0.08); overflow: hidden; }
-        header { background: linear-gradient(135deg, #ffffff 0%, #f5f8fc 100%); padding: 22px 30px; border-bottom: 2px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; }
+        .container { max-width: 1260px; margin: 0 auto; background: #fff; border-radius: 10px; box-shadow: 0 2px 12px rgba(0,0,0,0.08); }
+        header { background: linear-gradient(135deg, #ffffff 0%, #f5f8fc 100%); padding: 22px 30px; border-bottom: 2px solid var(--border); border-radius: 10px 10px 0 0; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; }
+        .header-actions { display: flex; align-items: center; gap: 12px; position: relative; }
         h1 { font-size: 23px; font-weight: 700; color: #1a1a1a; }
         p.subtitle { color: #5f6368; font-size: 13.5px; margin-top: 4px; }
         .main-content { padding: 28px 30px; }
+
+        /* Illuminated 3-Dots Action Menu */
+        @keyframes glowPulse {
+            0%, 100% { box-shadow: 0 0 8px rgba(25, 118, 210, 0.40), 0 0 18px rgba(0, 121, 107, 0.20); }
+            50% { box-shadow: 0 0 14px rgba(25, 118, 210, 0.72), 0 0 26px rgba(0, 121, 107, 0.42); }
+        }
+        .menu-wrapper { position: relative; display: inline-block; }
+        .dots-menu-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 1.5px solid rgba(25, 118, 210, 0.55);
+            background: linear-gradient(145deg, #ffffff, #e8f1fd);
+            color: var(--primary-dark);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.2s ease, background 0.2s ease;
+            animation: glowPulse 2.4s infinite ease-in-out;
+        }
+        .dots-menu-btn:hover, .dots-menu-btn:focus {
+            background: linear-gradient(145deg, #e3f0ff, #d4e7ff);
+            transform: scale(1.07);
+            outline: none;
+            box-shadow: 0 0 18px rgba(25, 118, 210, 0.85), 0 0 30px rgba(0, 121, 107, 0.45);
+        }
+        .dropdown-menu {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: 48px;
+            min-width: 240px;
+            background: #ffffff;
+            border: 1px solid #d5e1ef;
+            border-radius: 8px;
+            box-shadow: 0 10px 28px rgba(15, 23, 42, 0.16);
+            z-index: 999;
+            padding: 6px;
+        }
+        .dropdown-menu.open { display: block; }
+        .dropdown-item {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            border: none;
+            background: transparent;
+            color: #1f2937;
+            font-size: 13.5px;
+            font-weight: 600;
+            text-align: left;
+            border-radius: 6px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: background 0.15s ease, color 0.15s ease;
+        }
+        .dropdown-item:hover {
+            background: #eef5ff;
+            color: var(--primary-dark);
+        }
+        .dropdown-divider {
+            height: 1px;
+            background: #e5e7eb;
+            margin: 4px 6px;
+        }
+
+        /* Print / Save-as-PDF Styles */
+        @media print {
+            body { background: #fff !important; padding: 0 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            .container { box-shadow: none !important; max-width: 100% !important; border-radius: 0 !important; }
+            .no-print { display: none !important; }
+            .panel-box, .metric-card, .slide-viewer, table.data-table, .log-console { break-inside: avoid; }
+        }
+
+        /* Execution & Diagnostic Report Log Card */
+        .log-console {
+            background: #0f172a;
+            color: #e2e8f0;
+            border: 1px solid #1e293b;
+            border-radius: 8px;
+            padding: 16px 20px;
+            font-family: "Cascadia Code", "Fira Code", Consolas, monospace;
+            font-size: 12.5px;
+            line-height: 1.55;
+            white-space: pre-wrap;
+            overflow-x: auto;
+            margin-bottom: 24px;
+            box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.35);
+        }
+        .meta-strip {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .meta-pill {
+            background: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            border-radius: 20px;
+            padding: 6px 14px;
+            font-size: 12.5px;
+            color: #334155;
+            font-weight: 600;
+        }
 
         /* Form Cards */
         .card { background: #fafafa; border: 1px solid var(--border); border-radius: 8px; padding: 20px; margin-bottom: 24px; }
@@ -32,21 +139,6 @@
         button.btn-primary:hover { background: var(--primary-dark); }
         button.btn-secondary { background: var(--accent); color: #fff; border: none; padding: 11px 20px; border-radius: 5px; font-weight: 600; cursor: pointer; transition: 0.2s; }
         button.btn-secondary:hover { background: #005b4f; }
-        button.btn-outline { background: #fff; color: #1a1a1a; border: 1.5px solid #bdbdbd; padding: 10px 16px; border-radius: 5px; font-weight: 600; cursor: pointer; transition: 0.2s; display: inline-flex; align-items: center; gap: 6px; }
-        button.btn-outline:hover { background: #f1f5f9; border-color: #757575; }
-        button.btn-download { background: #2e7d32; color: #fff; border: none; padding: 11px 18px; border-radius: 5px; font-weight: 600; cursor: pointer; transition: 0.2s; display: inline-flex; align-items: center; gap: 6px; }
-        button.btn-download:hover { background: #1b5e20; }
-        .header-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-
-        /* Print / PDF Styles */
-        @media print {
-            body { background: #fff !important; padding: 0 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-            .container { box-shadow: none !important; max-width: 100% !important; border-radius: 0 !important; }
-            .no-print { display: none !important; }
-            .metric-card, .panel-box, .slide-viewer, .gallery-container, tr { break-inside: avoid; page-break-inside: avoid; }
-            .section-title { break-after: avoid; page-break-after: avoid; }
-            .gallery-container { overflow: visible !important; white-space: normal !important; }
-        }
 
         /* Alert Banner */
         .alert-success { background: #e8f5e9; border-left: 4px solid var(--success); color: #1b5e20; padding: 12px 16px; border-radius: 4px; margin-bottom: 20px; font-weight: 500; font-size: 14px; display: flex; justify-content: space-between; align-items: center; }
@@ -93,15 +185,37 @@
                 <p class="subtitle">CSIR-4PI Internship Project &bull; Enhanced Brightfield DISH Quantification &amp; Evaluation System &bull; Chaviti Sai Leela</p>
             </div>
             <div class="header-actions no-print">
-                <button type="button" class="btn-outline" onclick="window.print()" title="Print or Save Entire Page as PDF">
-                    &#128424; Print / Save PDF
-                </button>
-                <button type="button" class="btn-download" onclick="downloadFullReport()" title="Download Self-Contained Offline HTML Report">
-                    &#11015; Download Full Page
-                </button>
-                <form method="POST" action="/benchmark" style="margin:0;">
+                <form method="POST" action="/benchmark">
                     <button type="submit" class="btn-secondary">Run 4-Slide Benchmark &amp; Metrics</button>
                 </form>
+                <div class="menu-wrapper" id="actionMenuWrapper">
+                    <button type="button" class="dots-menu-btn" id="dotsMenuBtn" aria-label="Download or Print Options" title="Download / Print Page">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                            <circle cx="12" cy="5" r="2.2"/>
+                            <circle cx="12" cy="12" r="2.2"/>
+                            <circle cx="12" cy="19" r="2.2"/>
+                        </svg>
+                    </button>
+                    <div class="dropdown-menu" id="actionDropdown">
+                        <button type="button" class="dropdown-item" onclick="printFullPage()">
+                            <span>&#128424;</span> Print / Save as PDF
+                        </button>
+                        <button type="button" class="dropdown-item" onclick="downloadFullPageHtml()">
+                            <span>&#11015;</span> Download Entire Page (.html)
+                        </button>
+                        {% if report %}
+                        <div class="dropdown-divider"></div>
+                        <a class="dropdown-item" href="/outputs/{{ report.patient_id }}_clinical_report.json" download="{{ report.patient_id }}_clinical_report.json">
+                            <span>&#128196;</span> Download JSON Report
+                        </a>
+                        {% elif benchmark %}
+                        <div class="dropdown-divider"></div>
+                        <a class="dropdown-item" href="/outputs/benchmark_summary.json" download="benchmark_summary.json">
+                            <span>&#128196;</span> Download Benchmark JSON
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
             </div>
         </header>
 
@@ -211,6 +325,11 @@
                     <img src="/outputs/benchmark_deviation_histogram.png?t={{ cache_bust }}" alt="Deviation Histogram">
                 </div>
             </div>
+
+            {% if benchmark.execution_log %}
+            <div class="section-title">Benchmark Execution &amp; Quantitative Summary Log</div>
+            <pre class="log-console">{{ benchmark.execution_log }}</pre>
+            {% endif %}
             {% endif %}
 
             {% if report %}
@@ -250,9 +369,25 @@
                 </div>
             </div>
 
-            <p style="margin-bottom: 22px; font-size: 14px; color: #444; background: #fff; padding: 12px 16px; border: 1px solid var(--border); border-radius: 6px;">
+            <p style="margin-bottom: 16px; font-size: 14px; color: #444; background: #fff; padding: 12px 16px; border: 1px solid var(--border); border-radius: 6px;">
                 <strong>Clinical Interpretation:</strong> {{ report.clinical_interpretation }}
             </p>
+
+            {% if report.image_metadata %}
+            <div class="meta-strip">
+                <span class="meta-pill">Input Slide: {{ report.input_image }}</span>
+                <span class="meta-pill">Dimensions: {{ report.image_metadata.width }} &times; {{ report.image_metadata.height }} px</span>
+                <span class="meta-pill">Channels: {{ report.image_metadata.channels }}</span>
+                <span class="meta-pill">Mean Intensity: {{ report.image_metadata.mean_intensity }}</span>
+                <span class="meta-pill">Mean Cell Confidence: {{ report.quality_metrics.mean_cell_confidence }}</span>
+                <span class="meta-pill">Mean Signal SNR: {{ report.quality_metrics.mean_signal_snr }}</span>
+            </div>
+            {% endif %}
+
+            {% if report.execution_log %}
+            <div class="section-title">Pipeline Execution &amp; Clinical Diagnostic Report</div>
+            <pre class="log-console">{{ report.execution_log }}</pre>
+            {% endif %}
 
             {% if report.evaluation_metrics and report.evaluation_metrics.has_ground_truth %}
             <!-- GROUND TRUTH EVALUATION METRICS -->
@@ -352,42 +487,79 @@
     </div>
 
     <script>
-        async function downloadFullReport() {
-            const cloneDoc = document.documentElement.cloneNode(true);
+        (function () {
+            const btn = document.getElementById("dotsMenuBtn");
+            const menu = document.getElementById("actionDropdown");
+            const wrapper = document.getElementById("actionMenuWrapper");
 
-            // Remove interactive/form elements and scripts from downloaded report
-            cloneDoc.querySelectorAll('.no-print, script').forEach(el => el.remove());
+            if (btn && menu && wrapper) {
+                btn.addEventListener("click", function (e) {
+                    e.stopPropagation();
+                    menu.classList.toggle("open");
+                });
 
-            // Embed all visible report images as base64 data URIs so the file works offline
-            const liveImgs = document.querySelectorAll('img');
-            const cloneImgs = cloneDoc.querySelectorAll('img');
+                document.addEventListener("click", function (e) {
+                    if (!wrapper.contains(e.target)) {
+                        menu.classList.remove("open");
+                    }
+                });
 
-            for (let i = 0; i < liveImgs.length; i++) {
-                const img = liveImgs[i];
-                if (!img.complete || img.naturalWidth === 0) continue;
+                document.addEventListener("keydown", function (e) {
+                    if (e.key === "Escape") {
+                        menu.classList.remove("open");
+                    }
+                });
+            }
+        })();
+
+        function printFullPage() {
+            const menu = document.getElementById("actionDropdown");
+            if (menu) menu.classList.remove("open");
+            window.print();
+        }
+
+        async function downloadFullPageHtml() {
+            const menu = document.getElementById("actionDropdown");
+            if (menu) menu.classList.remove("open");
+
+            // Clone document so live UI is untouched
+            const clone = document.documentElement.cloneNode(true);
+
+            // Convert all loaded images into self-contained base64 data URIs
+            const origImgs = Array.from(document.querySelectorAll("img"));
+            const cloneImgs = Array.from(clone.querySelectorAll("img"));
+
+            for (let i = 0; i < origImgs.length; i++) {
+                const orig = origImgs[i];
+                const target = cloneImgs[i];
+                if (!orig.complete || orig.naturalWidth === 0) continue;
                 try {
-                    const canvas = document.createElement('canvas');
-                    canvas.width = img.naturalWidth;
-                    canvas.height = img.naturalHeight;
-                    const ctx = canvas.getContext('2d');
-                    ctx.drawImage(img, 0, 0);
-                    cloneImgs[i].setAttribute('src', canvas.toDataURL('image/png'));
+                    const canvas = document.createElement("canvas");
+                    canvas.width = orig.naturalWidth;
+                    canvas.height = orig.naturalHeight;
+                    const ctx = canvas.getContext("2d");
+                    ctx.drawImage(orig, 0, 0);
+                    target.setAttribute("src", canvas.toDataURL("image/png"));
                 } catch (err) {
-                    console.warn('Could not inline image:', err);
+                    // Leave original src if canvas taint occurs
                 }
             }
 
-            const reportName = "{{ 'HER2_DISH_Report_' + report.patient_id if report else ('HER2_DISH_Benchmark_Report' if benchmark else 'HER2_DISH_Page') }}.html";
-            const htmlContent = "<!DOCTYPE html>\n" + cloneDoc.outerHTML;
+            // Hide interactive header/form buttons in downloaded static archive
+            clone.querySelectorAll(".no-print").forEach(el => el.remove());
+
+            const htmlContent = "<!DOCTYPE html>\n" + clone.outerHTML;
             const blob = new Blob([htmlContent], { type: "text/html;charset=utf-8" });
             const url = URL.createObjectURL(blob);
 
-            const link = document.createElement("a");
-            link.href = url;
-            link.download = reportName;
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
+            const patientInput = document.getElementById("patient_id");
+            const pid = patientInput && patientInput.value ? patientInput.value.trim() : "report";
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `HER2_DISH_Full_Page_${pid}.html`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
             URL.revokeObjectURL(url);
         }
     </script>

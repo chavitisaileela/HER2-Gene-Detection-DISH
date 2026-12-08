@@ -14,7 +14,7 @@
         "cep17_red_f1_pct": 100.0,
         "cep17_red_count_error_pct": 0.0,
         "clinical_status_concordance_pct": 100.0,
-        "avg_time_per_slide_sec": 2.888
+        "avg_time_per_slide_sec": 0.895
     },
     "aggregate_confusion_matrix": {
         "pred_black_gt_black": 527,
@@ -60,7 +60,7 @@
             "wsi_id": 1,
             "file": "sample_borderline_patient_c003.png",
             "mode": "borderline",
-            "time_sec": 2.819,
+            "time_sec": 0.856,
             "segmentation": {
                 "gt_cells": 25,
                 "pred_cells": 25,
@@ -124,7 +124,7 @@
             "wsi_id": 2,
             "file": "sample_negative_patient_c002.png",
             "mode": "negative",
-            "time_sec": 2.836,
+            "time_sec": 0.871,
             "segmentation": {
                 "gt_cells": 28,
                 "pred_cells": 28,
@@ -188,7 +188,7 @@
             "wsi_id": 3,
             "file": "sample_positive_patient_c001.png",
             "mode": "positive",
-            "time_sec": 2.876,
+            "time_sec": 0.925,
             "segmentation": {
                 "gt_cells": 30,
                 "pred_cells": 30,
@@ -252,7 +252,7 @@
             "wsi_id": 4,
             "file": "sample_varied_stain_c004.png",
             "mode": "varied_positive",
-            "time_sec": 3.023,
+            "time_sec": 0.929,
             "segmentation": {
                 "gt_cells": 32,
                 "pred_cells": 32,
@@ -312,5 +312,6 @@
                 "status_concordant": true
             }
         }
-    ]
+    ],
+    "execution_log": "====================================================================================\n         HER2 DISH PIPELINE BENCHMARK & ACCURACY EVALUATION SUITE          \n====================================================================================\nWSI 1 (borderline     ) | Cell F1: 100.00% (IoU 0.950) | Sig Acc:  97.84% | Red Err:  0.00% | Black Err:  3.37% | Time: 0.86s\nWSI 2 (negative       ) | Cell F1: 100.00% (IoU 0.937) | Sig Acc: 100.00% | Red Err:  0.00% | Black Err:  0.00% | Time: 0.87s\nWSI 3 (positive       ) | Cell F1: 100.00% (IoU 0.964) | Sig Acc:  97.81% | Red Err:  0.00% | Black Err:  2.73% | Time: 0.93s\nWSI 4 (varied_positive) | Cell F1: 100.00% (IoU 0.956) | Sig Acc:  96.43% | Red Err:  0.00% | Black Err:  4.33% | Time: 0.93s\n------------------------------------------------------------------------------------\n                         AGGREGATE BENCHMARK METRICS                          \n------------------------------------------------------------------------------------\n Slides Evaluated           : 4 (115 nuclei)\n Cell Segmentation          : F1 = 100.0% | Mean IoU = 0.9516\n Overall Signal Accuracy    : 97.53%\n HER2 (Black) Detection     : P = 100.0% | R = 96.7% | F1 = 98.32% | Err = 3.3%\n CEP17 (Red) Detection      : P = 100.0% | R = 100.0% | F1 = 100.0% | Err = 0.0%\n Per-Cell Dev (HER2 Black)  : Mean = -0.1565 | SD = 0.4084 | Within +-1 = 98.26%\n Per-Cell Dev (CEP17 Red)   : Mean = 0.0 | SD = 0.0 | Within +-1 = 100.0%\n Clinical Status Concordance: 100.0%\n Avg Inference Speed        : 0.895 sec / 1500x1500 slide\n===================================================================================="
 }

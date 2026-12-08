@@ -33,12 +33,19 @@ from metrics import EvaluationMetrics
 from visualizer import DISHVisualizer
 
 
-def run_benchmark(data_dir: str = None, output_dir: str = None) -> dict:
+def run_benchmark(data_dir: str = None, output_dir: str = None, verbose: bool = True) -> dict:
     if data_dir is None:
         data_dir = os.path.join(current_dir, "data")
     if output_dir is None:
         output_dir = os.path.join(current_dir, "outputs")
     os.makedirs(output_dir, exist_ok=True)
+
+    log_lines = []
+
+    def log(msg: str = ""):
+        log_lines.append(msg)
+        if verbose:
+            print(msg)
 
     gt_files = sorted(glob.glob(os.path.join(data_dir, "*_gt.json")))
     if not gt_files:
@@ -66,9 +73,9 @@ def run_benchmark(data_dir: str = None, output_dir: str = None) -> dict:
     all_dev_black = []
     all_dev_red = []
 
-    print("=" * 84)
-    print("         HER2 DISH PIPELINE BENCHMARK & ACCURACY EVALUATION SUITE          ")
-    print("=" * 84)
+    log("=" * 84)
+    log("         HER2 DISH PIPELINE BENCHMARK & ACCURACY EVALUATION SUITE          ")
+    log("=" * 84)
 
     for idx, gt_path in enumerate(gt_files, 1):
         with open(gt_path, "r", encoding="utf-8") as f:
@@ -122,7 +129,7 @@ def run_benchmark(data_dir: str = None, output_dir: str = None) -> dict:
             "clinical_concordance": ev["clinical_concordance"],
         })
 
-        print(
+        log(
             f"WSI {idx} ({gt_data['mode']:<15}) | "
             f"Cell F1: {sm['f1_pct']:6.2f}% (IoU {sm['mean_iou']:.3f}) | "
             f"Sig Acc: {sd['overall_accuracy_pct']:6.2f}% | "
@@ -207,23 +214,25 @@ def run_benchmark(data_dir: str = None, output_dir: str = None) -> dict:
     dev_img = DISHVisualizer.create_deviation_histogram_image(agg_dev_black, agg_dev_red)
     cv2.imwrite(os.path.join(output_dir, "benchmark_deviation_histogram.png"), dev_img)
 
+    log("-" * 84)
+    log("                         AGGREGATE BENCHMARK METRICS                          ")
+    log("-" * 84)
+    am = summary["aggregate_metrics"]
+    log(f" Slides Evaluated           : {summary['num_slides']} ({summary['total_cells_evaluated']} nuclei)")
+    log(f" Cell Segmentation          : F1 = {am['segmentation_f1_pct']}% | Mean IoU = {am['segmentation_mean_iou']}")
+    log(f" Overall Signal Accuracy    : {am['overall_signal_accuracy_pct']}%")
+    log(f" HER2 (Black) Detection     : P = {am['her2_black_precision_pct']}% | R = {am['her2_black_recall_pct']}% | F1 = {am['her2_black_f1_pct']}% | Err = {am['her2_black_count_error_pct']}%")
+    log(f" CEP17 (Red) Detection      : P = {am['cep17_red_precision_pct']}% | R = {am['cep17_red_recall_pct']}% | F1 = {am['cep17_red_f1_pct']}% | Err = {am['cep17_red_count_error_pct']}%")
+    log(f" Per-Cell Dev (HER2 Black)  : Mean = {agg_dev_black['mean']} | SD = {agg_dev_black['std']} | Within +-1 = {agg_dev_black['within_1_pct']}%")
+    log(f" Per-Cell Dev (CEP17 Red)   : Mean = {agg_dev_red['mean']} | SD = {agg_dev_red['std']} | Within +-1 = {agg_dev_red['within_1_pct']}%")
+    log(f" Clinical Status Concordance: {am['clinical_status_concordance_pct']}%")
+    log(f" Avg Inference Speed        : {am['avg_time_per_slide_sec']} sec / 1500x1500 slide")
+    log("=" * 84)
+
+    summary["execution_log"] = "\n".join(log_lines)
     with open(os.path.join(output_dir, "benchmark_summary.json"), "w", encoding="utf-8") as f:
         json.dump(summary, f, indent=4)
 
-    print("-" * 84)
-    print("                         AGGREGATE BENCHMARK METRICS                          ")
-    print("-" * 84)
-    am = summary["aggregate_metrics"]
-    print(f" Slides Evaluated           : {summary['num_slides']} ({summary['total_cells_evaluated']} nuclei)")
-    print(f" Cell Segmentation          : F1 = {am['segmentation_f1_pct']}% | Mean IoU = {am['segmentation_mean_iou']}")
-    print(f" Overall Signal Accuracy    : {am['overall_signal_accuracy_pct']}%")
-    print(f" HER2 (Black) Detection     : P = {am['her2_black_precision_pct']}% | R = {am['her2_black_recall_pct']}% | F1 = {am['her2_black_f1_pct']}% | Err = {am['her2_black_count_error_pct']}%")
-    print(f" CEP17 (Red) Detection      : P = {am['cep17_red_precision_pct']}% | R = {am['cep17_red_recall_pct']}% | F1 = {am['cep17_red_f1_pct']}% | Err = {am['cep17_red_count_error_pct']}%")
-    print(f" Per-Cell Dev (HER2 Black)  : Mean = {agg_dev_black['mean']} | SD = {agg_dev_black['std']} | Within +-1 = {agg_dev_black['within_1_pct']}%")
-    print(f" Per-Cell Dev (CEP17 Red)   : Mean = {agg_dev_red['mean']} | SD = {agg_dev_red['std']} | Within +-1 = {agg_dev_red['within_1_pct']}%")
-    print(f" Clinical Status Concordance: {am['clinical_status_concordance_pct']}%")
-    print(f" Avg Inference Speed        : {am['avg_time_per_slide_sec']} sec / 1500x1500 slide")
-    print("=" * 84)
     return summary
 
 

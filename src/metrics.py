@@ -25,12 +25,26 @@ class EvaluationMetrics:
 
     @staticmethod
     def load_ground_truth(image_path: str) -> Optional[Dict[str, Any]]:
-        """Auto-discovers matching *_gt.json file if present alongside the image."""
+        """
+        Auto-discovers matching *_gt.json file alongside the image,
+        or matches original sample GT if uploaded via web UI with a patient_id prefix.
+        """
         base = os.path.splitext(image_path)[0]
         gt_path = base + "_gt.json"
         if os.path.exists(gt_path):
             with open(gt_path, "r", encoding="utf-8") as f:
                 return json.load(f)
+
+        # Check if filename has a prefix before a known sample name (e.g. c-001_sample_...png)
+        folder = os.path.dirname(image_path)
+        fname = os.path.basename(image_path)
+        if os.path.isdir(folder):
+            for entry in os.listdir(folder):
+                if entry.endswith("_gt.json"):
+                    sample_stem = entry[: -len("_gt.json")]
+                    if fname.endswith(sample_stem + os.path.splitext(fname)[1]):
+                        with open(os.path.join(folder, entry), "r", encoding="utf-8") as f:
+                            return json.load(f)
         return None
 
     @staticmethod

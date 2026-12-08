@@ -56,6 +56,7 @@ def analyze():
         patient_id=patient_id,
         top_cells=100,
         output_dir=OUTPUT_DIR,
+        verbose=False,
     )
 
     return render_template(
@@ -69,7 +70,7 @@ def analyze():
 
 @app.route("/benchmark", methods=["POST"])
 def benchmark():
-    summary = run_benchmark(data_dir=DATA_DIR, output_dir=OUTPUT_DIR)
+    summary = run_benchmark(data_dir=DATA_DIR, output_dir=OUTPUT_DIR, verbose=False)
     return render_template(
         "index.html",
         report=None,
