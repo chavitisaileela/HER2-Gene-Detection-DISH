@@ -32,6 +32,21 @@
         button.btn-primary:hover { background: var(--primary-dark); }
         button.btn-secondary { background: var(--accent); color: #fff; border: none; padding: 11px 20px; border-radius: 5px; font-weight: 600; cursor: pointer; transition: 0.2s; }
         button.btn-secondary:hover { background: #005b4f; }
+        button.btn-outline { background: #fff; color: #1a1a1a; border: 1.5px solid #bdbdbd; padding: 10px 16px; border-radius: 5px; font-weight: 600; cursor: pointer; transition: 0.2s; display: inline-flex; align-items: center; gap: 6px; }
+        button.btn-outline:hover { background: #f1f5f9; border-color: #757575; }
+        button.btn-download { background: #2e7d32; color: #fff; border: none; padding: 11px 18px; border-radius: 5px; font-weight: 600; cursor: pointer; transition: 0.2s; display: inline-flex; align-items: center; gap: 6px; }
+        button.btn-download:hover { background: #1b5e20; }
+        .header-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+
+        /* Print / PDF Styles */
+        @media print {
+            body { background: #fff !important; padding: 0 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            .container { box-shadow: none !important; max-width: 100% !important; border-radius: 0 !important; }
+            .no-print { display: none !important; }
+            .metric-card, .panel-box, .slide-viewer, .gallery-container, tr { break-inside: avoid; page-break-inside: avoid; }
+            .section-title { break-after: avoid; page-break-after: avoid; }
+            .gallery-container { overflow: visible !important; white-space: normal !important; }
+        }
 
         /* Alert Banner */
         .alert-success { background: #e8f5e9; border-left: 4px solid var(--success); color: #1b5e20; padding: 12px 16px; border-radius: 4px; margin-bottom: 20px; font-weight: 500; font-size: 14px; display: flex; justify-content: space-between; align-items: center; }
@@ -77,14 +92,22 @@
                 <h1>Dual-Signal Histopathology Analytics (HER2 / CEP17)</h1>
                 <p class="subtitle">CSIR-4PI Internship Project &bull; Enhanced Brightfield DISH Quantification &amp; Evaluation System &bull; Chaviti Sai Leela</p>
             </div>
-            <form method="POST" action="/benchmark">
-                <button type="submit" class="btn-secondary">Run 4-Slide Benchmark &amp; Metrics</button>
-            </form>
+            <div class="header-actions no-print">
+                <button type="button" class="btn-outline" onclick="window.print()" title="Print or Save Entire Page as PDF">
+                    &#128424; Print / Save PDF
+                </button>
+                <button type="button" class="btn-download" onclick="downloadFullReport()" title="Download Self-Contained Offline HTML Report">
+                    &#11015; Download Full Page
+                </button>
+                <form method="POST" action="/benchmark" style="margin:0;">
+                    <button type="submit" class="btn-secondary">Run 4-Slide Benchmark &amp; Metrics</button>
+                </form>
+            </div>
         </header>
 
         <div class="main-content">
             <!-- Upload / Slide Selection Form -->
-            <div class="card">
+            <div class="card no-print">
                 <form method="POST" action="/analyze" enctype="multipart/form-data">
                     <div class="form-row">
                         <div class="form-group">
@@ -327,5 +350,46 @@
             {% endif %}
         </div>
     </div>
+
+    <script>
+        async function downloadFullReport() {
+            const cloneDoc = document.documentElement.cloneNode(true);
+
+            // Remove interactive/form elements and scripts from downloaded report
+            cloneDoc.querySelectorAll('.no-print, script').forEach(el => el.remove());
+
+            // Embed all visible report images as base64 data URIs so the file works offline
+            const liveImgs = document.querySelectorAll('img');
+            const cloneImgs = cloneDoc.querySelectorAll('img');
+
+            for (let i = 0; i < liveImgs.length; i++) {
+                const img = liveImgs[i];
+                if (!img.complete || img.naturalWidth === 0) continue;
+                try {
+                    const canvas = document.createElement('canvas');
+                    canvas.width = img.naturalWidth;
+                    canvas.height = img.naturalHeight;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0);
+                    cloneImgs[i].setAttribute('src', canvas.toDataURL('image/png'));
+                } catch (err) {
+                    console.warn('Could not inline image:', err);
+                }
+            }
+
+            const reportName = "{{ 'HER2_DISH_Report_' + report.patient_id if report else ('HER2_DISH_Benchmark_Report' if benchmark else 'HER2_DISH_Page') }}.html";
+            const htmlContent = "<!DOCTYPE html>\n" + cloneDoc.outerHTML;
+            const blob = new Blob([htmlContent], { type: "text/html;charset=utf-8" });
+            const url = URL.createObjectURL(blob);
+
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = reportName;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        }
+    </script>
 </body>
 </html>

@@ -340,7 +340,7 @@
             "confidence": 0.82
         }
     ],
-    "processing_time_sec": 0.739,
+    "processing_time_sec": 3.645,
     "quality_metrics": {
         "mean_cell_confidence": 0.8563,
         "mean_cell_area_px": 4978.0,

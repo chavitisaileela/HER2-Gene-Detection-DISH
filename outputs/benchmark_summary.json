@@ -14,7 +14,7 @@
         "cep17_red_f1_pct": 100.0,
         "cep17_red_count_error_pct": 0.0,
         "clinical_status_concordance_pct": 100.0,
-        "avg_time_per_slide_sec": 0.663
+        "avg_time_per_slide_sec": 2.888
     },
     "aggregate_confusion_matrix": {
         "pred_black_gt_black": 527,
@@ -60,7 +60,7 @@
             "wsi_id": 1,
             "file": "sample_borderline_patient_c003.png",
             "mode": "borderline",
-            "time_sec": 0.725,
+            "time_sec": 2.819,
             "segmentation": {
                 "gt_cells": 25,
                 "pred_cells": 25,
@@ -124,7 +124,7 @@
             "wsi_id": 2,
             "file": "sample_negative_patient_c002.png",
             "mode": "negative",
-            "time_sec": 0.627,
+            "time_sec": 2.836,
             "segmentation": {
                 "gt_cells": 28,
                 "pred_cells": 28,
@@ -188,7 +188,7 @@
             "wsi_id": 3,
             "file": "sample_positive_patient_c001.png",
             "mode": "positive",
-            "time_sec": 0.638,
+            "time_sec": 2.876,
             "segmentation": {
                 "gt_cells": 30,
                 "pred_cells": 30,
@@ -252,7 +252,7 @@
             "wsi_id": 4,
             "file": "sample_varied_stain_c004.png",
             "mode": "varied_positive",
-            "time_sec": 0.662,
+            "time_sec": 3.023,
             "segmentation": {
                 "gt_cells": 32,
                 "pred_cells": 32,
