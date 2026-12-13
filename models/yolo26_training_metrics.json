@@ -1,0 +1,27 @@
+{
+    "architecture": "Ultralytics YOLO26 (End-to-End NMS-Free, DFL-Free, STAL, ProgLoss)",
+    "device": "cpu",
+    "stage1_cell_segmentation": {
+        "base_model": "yolo26n-seg.pt",
+        "weights_path": "models/yolo26_cell_seg.pt",
+        "epochs": 25,
+        "imgsz": 640,
+        "train_time_sec": 511.01,
+        "test_box_precision": 0.8508,
+        "test_box_recall": 0.9507,
+        "test_box_map50": 0.9491,
+        "test_mask_map50": 0.9491,
+        "test_mask_map50_95": 0.7242
+    },
+    "stage2_signal_detection": {
+        "base_model": "yolo26n.pt",
+        "weights_path": "models/yolo26_signal_det.pt",
+        "epochs": 30,
+        "imgsz": 160,
+        "train_time_sec": 510.54,
+        "test_precision": 0.9975,
+        "test_recall": 1.0,
+        "test_map50": 1.0,
+        "test_map50_95": 0.7682
+    }
+}

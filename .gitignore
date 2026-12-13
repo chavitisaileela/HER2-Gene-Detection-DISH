@@ -11,5 +11,12 @@ venv/
 env/
 .vscode/
 
+# Generated YOLO training datasets & intermediate Ultralytics run artifacts
+# (Final trained weights in models/*.pt and training_metrics.json remain tracked)
+dataset_yolo/
+runs/
+yolo26n.pt
+yolo26n-seg.pt
+
 # Keep outputs directory structure but ignore ad-hoc temporary runs if needed
 # (leave open to track demo results)

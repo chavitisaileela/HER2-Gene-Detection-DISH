@@ -1,9 +1,11 @@
 """
 main.py
-End-to-End Automated HER2 Gene Copy Number Detection & Evaluation System.
-Implements the enhanced multi-stage pipeline based on:
-Micaraseth et al., 'Automated detection of HER2 gene copy number in breast cancer
-using deep learning techniques', Intelligence-Based Medicine 13 (2026) 100333.
+End-to-End Automated HER2 Gene Copy Number Detection & Evaluation System (YOLO26 Edition).
+Implements the two-stage deep learning pipeline from Micaraseth et al. (Intelligence-Based Medicine 2026),
+upgraded to Ultralytics YOLO26 (End-to-End NMS-Free, DFL-Free, Multi-Scale Proto, STAL):
+- Stage 1: YOLO26-seg (`models/yolo26_cell_seg.pt`) for cell nucleus instance segmentation
+- Stage 2: YOLO26 (`models/yolo26_signal_det.pt`) for HER2 (black) & CEP17 (red) signal detection
+- Includes Adaptive CV fallback/comparison engine (`cv`).
 """
 
 import os
@@ -23,9 +25,26 @@ from data_loader import DISHDataLoader
 from preprocessing import ImagePreprocessor
 from cell_segmentation import CellSegmenter
 from signal_detector import SignalDetector
+from yolo26_engine import YOLO26CellSegmenter, YOLO26SignalDetector, HAS_ULTRALYTICS
 from ratio_analyzer import RatioAnalyzer
 from metrics import EvaluationMetrics
 from visualizer import DISHVisualizer
+
+
+def resolve_engine(requested_engine: str = "auto") -> str:
+    seg_w = os.path.join(current_dir, "models", "yolo26_cell_seg.pt")
+    det_w = os.path.join(current_dir, "models", "yolo26_signal_det.pt")
+    has_weights = HAS_ULTRALYTICS and os.path.exists(seg_w) and os.path.exists(det_w)
+
+    if requested_engine == "yolo26":
+        if not has_weights:
+            raise FileNotFoundError(
+                "YOLO26 weights not found in models/. Run `python training/train_yolo26.py` first."
+            )
+        return "yolo26"
+    if requested_engine == "cv":
+        return "cv"
+    return "yolo26" if has_weights else "cv"
 
 
 def run_pipeline(
@@ -33,6 +52,7 @@ def run_pipeline(
     patient_id: str = "c-001",
     top_cells: int = 100,
     output_dir: str = "outputs",
+    engine: str = "auto",
     verbose: bool = True,
 ) -> dict:
     """
@@ -40,6 +60,7 @@ def run_pipeline(
     structured metadata + a formatted execution/diagnostic log in the returned report.
     """
     t0 = time.perf_counter()
+    active_engine = resolve_engine(engine)
     log_lines = []
 
     def log(msg: str = ""):
@@ -47,12 +68,19 @@ def run_pipeline(
         if verbose:
             print(msg)
 
-    log("=" * 72)
-    log("      HER2 GENE COPY NUMBER AUTOMATED QUANTIFICATION SYSTEM         ")
-    log("     Enhanced Pipeline + Quantitative Evaluation Metrics (v2.0)     ")
-    log("=" * 72)
+    engine_label = (
+        "Ultralytics YOLO26 (yolo26n-seg + yolo26n, NMS-Free E2E)"
+        if active_engine == "yolo26"
+        else "Adaptive CV Pipeline (OD Watershed + Peak Splitting)"
+    )
+
+    log("=" * 74)
+    log("      HER2 GENE COPY NUMBER AUTOMATED QUANTIFICATION SYSTEM (YOLO26)      ")
+    log("     Two-Stage Deep Learning Pipeline & Quantitative Evaluation (v3.0)    ")
+    log("=" * 74)
     log(f"[*] Patient ID     : {patient_id}")
     log(f"[*] Input Image    : {image_path}")
+    log(f"[*] Active Engine  : {engine_label}")
 
     # 1. Load Image
     log("\n[Step 1/6] Loading and inspecting image...")
@@ -67,25 +95,44 @@ def run_pipeline(
     preprocessor = ImagePreprocessor()
     preprocessed = preprocessor.preprocess(img)
 
-    # 3. Cell Segmentation (Optical Density + Distance Watershed)
-    log(f"\n[Step 3/6] Segmenting nuclei (Watershed) and selecting Top-{top_cells} cells...")
-    segmenter = CellSegmenter()
+    # 3. Stage 1: Cell Segmentation
+    if active_engine == "yolo26":
+        log(f"\n[Step 3/6] Stage 1 YOLO26-seg nucleus segmentation (Top-{top_cells} cells)...")
+        seg_weights = os.path.join(current_dir, "models", "yolo26_cell_seg.pt")
+        segmenter = YOLO26CellSegmenter(weights_path=seg_weights)
+    else:
+        log(f"\n[Step 3/6] Segmenting nuclei (OD + Watershed) and selecting Top-{top_cells} cells...")
+        segmenter = CellSegmenter()
+
     cells = segmenter.segment_nuclei(img, top_k=top_cells, preprocessed=preprocessed)
     log(f"    - Valid Diagnostically Relevant Nuclei Found: {len(cells)}")
 
-    # 4. Dual-Color Signal Quantification (HER2 & CEP17)
-    log("\n[Step 4/6] Quantifying intracellular chromogenic signals (peak splitting)...")
-    detector = SignalDetector()
+    # 4. Stage 2: Dual-Color Signal Quantification (HER2 & CEP17)
+    if active_engine == "yolo26":
+        log("\n[Step 4/6] Stage 2 YOLO26 batched HER2 (black) & CEP17 (red) detection...")
+        det_weights = os.path.join(current_dir, "models", "yolo26_signal_det.pt")
+        detector = YOLO26SignalDetector(weights_path=det_weights)
+    else:
+        log("\n[Step 4/6] Quantifying intracellular chromogenic signals (peak splitting)...")
+        detector = SignalDetector()
+
     cells = detector.quantify_slide(img, cells, preprocessed=preprocessed)
     log(f"    - Finished signal detection across {len(cells)} cells.")
 
     # 5. Clinical Ratio & Evaluation Metrics
     log("\n[Step 5/6] Computing HER2/CEP17 ratio & performance metrics...")
     report = RatioAnalyzer.analyze(cells, patient_id=patient_id)
+    report["engine"] = active_engine
+    report["engine_label"] = engine_label
     report["processing_time_sec"] = round(time.perf_counter() - t0, 3)
     report["image_metadata"] = metadata
     report["input_image"] = os.path.basename(image_path)
     report["quality_metrics"] = EvaluationMetrics.compute_unannotated_metrics(preprocessed["flatfield"], cells)
+
+    yolo_metrics_path = os.path.join(current_dir, "models", "yolo26_training_metrics.json")
+    if active_engine == "yolo26" and os.path.exists(yolo_metrics_path):
+        with open(yolo_metrics_path, "r", encoding="utf-8") as f:
+            report["yolo26_model_metrics"] = json.load(f)
 
     gt_data = EvaluationMetrics.load_ground_truth(image_path)
     if gt_data is not None:
@@ -115,7 +162,7 @@ def run_pipeline(
 
     if report["evaluation_metrics"].get("has_ground_truth"):
         cm = report["evaluation_metrics"]["signal_detection"]["confusion_matrix"]
-        cm_img = DISHVisualizer.create_confusion_matrix_image(cm, title=f"Confusion Matrix - {patient_id}")
+        cm_img = DISHVisualizer.create_confusion_matrix_image(cm, title=f"Confusion Matrix ({active_engine.upper()}) - {patient_id}")
         cm_path = os.path.join(output_dir, f"{patient_id}_confusion_matrix.png")
         cv2.imwrite(cm_path, cm_img)
         log(f"    - Saved Confusion Matrix  : {cm_path}")
@@ -130,10 +177,11 @@ def run_pipeline(
     log(f"    - Saved Clinical JSON     : {json_path}")
 
     # Summary block
-    log("\n" + "=" * 72)
-    log("                    CLINICAL DIAGNOSTIC REPORT                      ")
-    log("=" * 72)
+    log("\n" + "=" * 74)
+    log("                    CLINICAL DIAGNOSTIC REPORT                        ")
+    log("=" * 74)
     log(f" Patient ID            : {report['patient_id']}")
+    log(f" Detection Engine      : {report['engine_label']}")
     log(f" Total Analyzed Cells  : {report['total_cells']}")
     log(f" Sum HER2 (Black Dots) : {report['total_her2']}")
     log(f" Sum CEP17 (Red Dots)  : {report['total_cep17']}")
@@ -148,16 +196,16 @@ def run_pipeline(
         em = report["evaluation_metrics"]
         seg_m = em["segmentation"]
         sig_m = em["signal_detection"]
-        log("-" * 72)
-        log("                    QUANTITATIVE ACCURACY METRICS                   ")
-        log("-" * 72)
+        log("-" * 74)
+        log("                    QUANTITATIVE ACCURACY METRICS                     ")
+        log("-" * 74)
         log(f" Cell Segmentation     : Precision={seg_m['precision_pct']}% | Recall={seg_m['recall_pct']}% | F1={seg_m['f1_pct']}% | IoU={seg_m['mean_iou']}")
         log(f" Overall Signal Acc    : {sig_m['overall_accuracy_pct']}% (Precision={sig_m['overall_precision_pct']}%, Recall={sig_m['overall_recall_pct']}%, F1={sig_m['overall_f1_pct']}%)")
         log(f" HER2 (Black) Signals  : P={sig_m['her2_black']['precision_pct']}% | R={sig_m['her2_black']['recall_pct']}% | F1={sig_m['her2_black']['f1_pct']}% | Count Err={sig_m['her2_black']['count_error_pct']}%")
         log(f" CEP17 (Red) Signals   : P={sig_m['cep17_red']['precision_pct']}% | R={sig_m['cep17_red']['recall_pct']}% | F1={sig_m['cep17_red']['f1_pct']}% | Count Err={sig_m['cep17_red']['count_error_pct']}%")
         log(f" Clinical Concordance  : GT={em['clinical_concordance']['gt_status']} (Ratio {em['clinical_concordance']['gt_ratio']}) vs Pred={em['clinical_concordance']['pred_status']} (Ratio {em['clinical_concordance']['pred_ratio']}) -> Match={em['clinical_concordance']['status_concordant']}")
 
-    log("=" * 72)
+    log("=" * 74)
 
     report["execution_log"] = "\n".join(log_lines)
     with open(json_path, "w", encoding="utf-8") as f:
@@ -167,11 +215,12 @@ def run_pipeline(
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="HER2 DISH Signal Quantification & Evaluation")
+    parser = argparse.ArgumentParser(description="HER2 DISH Signal Quantification & Evaluation (YOLO26)")
     default_img = os.path.join(current_dir, "data", "sample_positive_patient_c001.png")
     parser.add_argument("--image", type=str, default=default_img, help="Path to input DISH image")
     parser.add_argument("--patient_id", type=str, default="c-001", help="Patient Identifier")
     parser.add_argument("--top_cells", type=int, default=100, help="Maximum number of top cells to analyze")
+    parser.add_argument("--engine", type=str, default="auto", choices=["auto", "yolo26", "cv"], help="Inference engine")
     parser.add_argument("--output_dir", type=str, default=os.path.join(current_dir, "outputs"), help="Output directory")
 
     args = parser.parse_args()
@@ -180,5 +229,6 @@ if __name__ == "__main__":
         patient_id=args.patient_id,
         top_cells=args.top_cells,
         output_dir=args.output_dir,
+        engine=args.engine,
         verbose=True,
     )

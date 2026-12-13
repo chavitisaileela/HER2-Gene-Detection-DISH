@@ -28,17 +28,31 @@ from data_loader import DISHDataLoader
 from preprocessing import ImagePreprocessor
 from cell_segmentation import CellSegmenter
 from signal_detector import SignalDetector
+from yolo26_engine import YOLO26CellSegmenter, YOLO26SignalDetector, HAS_ULTRALYTICS
 from ratio_analyzer import RatioAnalyzer
 from metrics import EvaluationMetrics
 from visualizer import DISHVisualizer
+from main import resolve_engine
 
 
-def run_benchmark(data_dir: str = None, output_dir: str = None, verbose: bool = True) -> dict:
+def run_benchmark(
+    data_dir: str = None,
+    output_dir: str = None,
+    engine: str = "auto",
+    verbose: bool = True,
+) -> dict:
     if data_dir is None:
         data_dir = os.path.join(current_dir, "data")
     if output_dir is None:
         output_dir = os.path.join(current_dir, "outputs")
     os.makedirs(output_dir, exist_ok=True)
+
+    active_engine = resolve_engine(engine)
+    engine_label = (
+        "Ultralytics YOLO26 (yolo26n-seg + yolo26n, NMS-Free E2E)"
+        if active_engine == "yolo26"
+        else "Adaptive CV Pipeline (OD Watershed + Peak Splitting)"
+    )
 
     log_lines = []
 
@@ -52,8 +66,12 @@ def run_benchmark(data_dir: str = None, output_dir: str = None, verbose: bool = 
         raise FileNotFoundError(f"No ground-truth *_gt.json files found in {data_dir}. Run data/generate_sample_dish.py first.")
 
     preprocessor = ImagePreprocessor()
-    segmenter = CellSegmenter()
-    detector = SignalDetector()
+    if active_engine == "yolo26":
+        segmenter = YOLO26CellSegmenter(os.path.join(current_dir, "models", "yolo26_cell_seg.pt"))
+        detector = YOLO26SignalDetector(os.path.join(current_dir, "models", "yolo26_signal_det.pt"))
+    else:
+        segmenter = CellSegmenter()
+        detector = SignalDetector()
 
     slide_results = []
     agg_cm = {
@@ -75,6 +93,7 @@ def run_benchmark(data_dir: str = None, output_dir: str = None, verbose: bool = 
 
     log("=" * 84)
     log("         HER2 DISH PIPELINE BENCHMARK & ACCURACY EVALUATION SUITE          ")
+    log(f" Engine: {engine_label}")
     log("=" * 84)
 
     for idx, gt_path in enumerate(gt_files, 1):
@@ -182,6 +201,8 @@ def run_benchmark(data_dir: str = None, output_dir: str = None, verbose: bool = 
     }
 
     summary = {
+        "engine": active_engine,
+        "engine_label": engine_label,
         "num_slides": len(slide_results),
         "total_cells_evaluated": int(sum(s["segmentation"]["gt_cells"] for s in slide_results)),
         "aggregate_metrics": {
@@ -229,6 +250,11 @@ def run_benchmark(data_dir: str = None, output_dir: str = None, verbose: bool = 
     log(f" Avg Inference Speed        : {am['avg_time_per_slide_sec']} sec / 1500x1500 slide")
     log("=" * 84)
 
+    yolo_metrics_path = os.path.join(current_dir, "models", "yolo26_training_metrics.json")
+    if active_engine == "yolo26" and os.path.exists(yolo_metrics_path):
+        with open(yolo_metrics_path, "r", encoding="utf-8") as f:
+            summary["yolo26_model_metrics"] = json.load(f)
+
     summary["execution_log"] = "\n".join(log_lines)
     with open(os.path.join(output_dir, "benchmark_summary.json"), "w", encoding="utf-8") as f:
         json.dump(summary, f, indent=4)
@@ -237,4 +263,8 @@ def run_benchmark(data_dir: str = None, output_dir: str = None, verbose: bool = 
 
 
 if __name__ == "__main__":
-    run_benchmark()
+    import argparse
+    parser = argparse.ArgumentParser(description="Benchmark HER2 DISH Pipeline")
+    parser.add_argument("--engine", type=str, default="auto", choices=["auto", "yolo26", "cv"])
+    args = parser.parse_args()
+    run_benchmark(engine=args.engine)
