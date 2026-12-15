@@ -83,6 +83,11 @@ class DISHVisualizer:
             x, y, w, h = cell["bbox"]
             crop = img_bgr[y : y + h, x : x + w].copy()
 
+            # Draw nuclear segmentation contour outline (matching Fig. 4 Crop Images)
+            if "contour" in cell and cell["contour"] is not None:
+                shifted = cell["contour"] - np.array([x, y])
+                cv2.drawContours(crop, [shifted], -1, (0, 230, 200), 2)
+
             for sig in cell.get("her2_signals", []):
                 lx, ly = sig["local_pos"]
                 DISHVisualizer._draw_signal_square_and_circle(crop, lx, ly, sig["radius"], (255, 90, 0), 1)

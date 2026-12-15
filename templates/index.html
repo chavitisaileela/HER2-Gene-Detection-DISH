@@ -266,6 +266,15 @@
                         <button type="submit" class="btn-primary">Run Analysis</button>
                     </div>
                 </form>
+
+                <form method="GET" action="/search" style="margin-top:14px; padding-top:14px; border-top:1px solid #e2e8f0; display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
+                    <label for="search_id" style="margin:0;">Search Patient ID for Previous Scans:</label>
+                    <input type="text" id="search_id" name="search_id" placeholder="e.g., csir-c001 or c-001" style="width:220px;">
+                    <button type="submit" class="btn-secondary" style="padding:9px 16px;">Search Scan</button>
+                    {% if search_error %}
+                    <span style="color:#c62828; font-size:13px; font-weight:600;">{{ search_error }}</span>
+                    {% endif %}
+                </form>
             </div>
 
             {% if yolo26_metrics %}
@@ -340,6 +349,20 @@
             <p style="font-size:12px; color:#64748b; margin-top:-16px; margin-bottom:20px;">
                 <em>Note: Micaraseth et al. (2026) metrics are reported on their 14,400 private hospital DISH tiles; our YOLO26 metrics are measured directly on our 70:20:10 test split (84 cell patches / 454 signals) and 4-slide benchmark suite (115 nuclei).</em>
             </p>
+
+            {% if yolo26_metrics %}
+            <div class="section-title">YOLO26 Training Loss &amp; Performance Curves (Fig. 6 Equivalent)</div>
+            <div class="two-col">
+                <div class="panel-box">
+                    <div class="section-title" style="margin-top:0; font-size:14px;">Stage 1: YOLO26-seg Cell Segmentation Curves</div>
+                    <img src="/outputs/yolo26_seg_training_curves.png?t={{ cache_bust }}" alt="YOLO26-seg training curves">
+                </div>
+                <div class="panel-box">
+                    <div class="section-title" style="margin-top:0; font-size:14px;">Stage 2: YOLO26 HER2 &amp; CEP17 Detection Curves</div>
+                    <img src="/outputs/yolo26_det_training_curves.png?t={{ cache_bust }}" alt="YOLO26 detection curves">
+                </div>
+            </div>
+            {% endif %}
 
             {% if benchmark %}
             <!-- BENCHMARK SUITE RESULTS -->

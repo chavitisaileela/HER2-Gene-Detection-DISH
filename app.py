@@ -123,6 +123,30 @@ def benchmark():
     )
 
 
+@app.route("/search", methods=["GET"])
+def search_patient():
+    query_id = secure_filename(request.args.get("search_id", "").strip())
+    report = None
+    search_error = None
+    if query_id:
+        json_path = os.path.join(OUTPUT_DIR, f"{query_id}_clinical_report.json")
+        if os.path.exists(json_path):
+            with open(json_path, "r", encoding="utf-8") as f:
+                report = json.load(f)
+        else:
+            search_error = f"No saved scan found for Patient ID '{query_id}'."
+    return render_template(
+        "index.html",
+        report=report,
+        benchmark=None,
+        search_error=search_error,
+        selected_engine=(report.get("engine") if report else resolve_engine("auto")),
+        yolo26_metrics=_load_yolo26_metrics(),
+        saved_benchmark=_load_benchmark_summary(),
+        cache_bust=int(time.time()),
+    )
+
+
 # =========================================================================
 # PAGE 2: REAL-TIME DOCTOR BREAST TISSUE SCANNER (LIVE CAMERA STREAM ONLY)
 # =========================================================================

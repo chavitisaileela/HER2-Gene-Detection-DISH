@@ -1,0 +1,372 @@
+{
+    "patient_id": "test-002",
+    "total_cells": 28,
+    "total_her2": 97,
+    "total_cep17": 56,
+    "her2_cep17_ratio": 1.73,
+    "avg_her2_per_cell": 3.46,
+    "avg_cep17_per_cell": 2.0,
+    "status": "NEGATIVE",
+    "asco_cap_group": "ASCO/CAP Group 5",
+    "cancer_type": "HER2-Negative Breast Carcinoma (Non-Amplified; Luminal or Triple-Negative pending ER/PR IHC)",
+    "clinical_interpretation": "No significant HER2 gene amplification detected (Ratio < 2.0 and Avg HER2 < 4.0/cell). Not eligible for classical anti-HER2 monotherapy; correlate with ER/PR receptor IHC to distinguish Luminal vs. Triple-Negative subtype.",
+    "cell_breakdown": [
+        {
+            "cell_id": 1,
+            "center": [
+                1259,
+                1124
+            ],
+            "her2_count": 3,
+            "cep17_count": 2,
+            "ratio": 1.5,
+            "confidence": 0.8857
+        },
+        {
+            "cell_id": 2,
+            "center": [
+                507,
+                365
+            ],
+            "her2_count": 3,
+            "cep17_count": 2,
+            "ratio": 1.5,
+            "confidence": 0.8697
+        },
+        {
+            "cell_id": 3,
+            "center": [
+                453,
+                749
+            ],
+            "her2_count": 4,
+            "cep17_count": 2,
+            "ratio": 2.0,
+            "confidence": 0.8536
+        },
+        {
+            "cell_id": 4,
+            "center": [
+                127,
+                1280
+            ],
+            "her2_count": 3,
+            "cep17_count": 2,
+            "ratio": 1.5,
+            "confidence": 0.8533
+        },
+        {
+            "cell_id": 5,
+            "center": [
+                321,
+                528
+            ],
+            "her2_count": 3,
+            "cep17_count": 2,
+            "ratio": 1.5,
+            "confidence": 0.8423
+        },
+        {
+            "cell_id": 6,
+            "center": [
+                808,
+                763
+            ],
+            "her2_count": 3,
+            "cep17_count": 2,
+            "ratio": 1.5,
+            "confidence": 0.8313
+        },
+        {
+            "cell_id": 7,
+            "center": [
+                1105,
+                179
+            ],
+            "her2_count": 3,
+            "cep17_count": 2,
+            "ratio": 1.5,
+            "confidence": 0.8247
+        },
+        {
+            "cell_id": 8,
+            "center": [
+                194,
+                731
+            ],
+            "her2_count": 4,
+            "cep17_count": 2,
+            "ratio": 2.0,
+            "confidence": 0.8193
+        },
+        {
+            "cell_id": 9,
+            "center": [
+                1197,
+                870
+            ],
+            "her2_count": 3,
+            "cep17_count": 2,
+            "ratio": 1.5,
+            "confidence": 0.8189
+        },
+        {
+            "cell_id": 10,
+            "center": [
+                867,
+                483
+            ],
+            "her2_count": 4,
+            "cep17_count": 2,
+            "ratio": 2.0,
+            "confidence": 0.8056
+        },
+        {
+            "cell_id": 11,
+            "center": [
+                1334,
+                239
+            ],
+            "her2_count": 4,
+            "cep17_count": 2,
+            "ratio": 2.0,
+            "confidence": 0.7872
+        },
+        {
+            "cell_id": 12,
+            "center": [
+                1276,
+                152
+            ],
+            "her2_count": 4,
+            "cep17_count": 2,
+            "ratio": 2.0,
+            "confidence": 0.7767
+        },
+        {
+            "cell_id": 13,
+            "center": [
+                943,
+                426
+            ],
+            "her2_count": 4,
+            "cep17_count": 2,
+            "ratio": 2.0,
+            "confidence": 0.7664
+        },
+        {
+            "cell_id": 14,
+            "center": [
+                512,
+                1100
+            ],
+            "her2_count": 3,
+            "cep17_count": 2,
+            "ratio": 1.5,
+            "confidence": 0.7571
+        },
+        {
+            "cell_id": 15,
+            "center": [
+                1277,
+                560
+            ],
+            "her2_count": 3,
+            "cep17_count": 2,
+            "ratio": 1.5,
+            "confidence": 0.7527
+        },
+        {
+            "cell_id": 16,
+            "center": [
+                301,
+                368
+            ],
+            "her2_count": 3,
+            "cep17_count": 2,
+            "ratio": 1.5,
+            "confidence": 0.7354
+        },
+        {
+            "cell_id": 17,
+            "center": [
+                315,
+                1249
+            ],
+            "her2_count": 4,
+            "cep17_count": 2,
+            "ratio": 2.0,
+            "confidence": 0.7154
+        },
+        {
+            "cell_id": 18,
+            "center": [
+                1086,
+                736
+            ],
+            "her2_count": 3,
+            "cep17_count": 2,
+            "ratio": 1.5,
+            "confidence": 0.711
+        },
+        {
+            "cell_id": 19,
+            "center": [
+                524,
+                194
+            ],
+            "her2_count": 4,
+            "cep17_count": 2,
+            "ratio": 2.0,
+            "confidence": 0.7058
+        },
+        {
+            "cell_id": 20,
+            "center": [
+                990,
+                967
+            ],
+            "her2_count": 4,
+            "cep17_count": 2,
+            "ratio": 2.0,
+            "confidence": 0.7025
+        },
+        {
+            "cell_id": 21,
+            "center": [
+                1105,
+                404
+            ],
+            "her2_count": 3,
+            "cep17_count": 2,
+            "ratio": 1.5,
+            "confidence": 0.6841
+        },
+        {
+            "cell_id": 22,
+            "center": [
+                206,
+                1242
+            ],
+            "her2_count": 4,
+            "cep17_count": 2,
+            "ratio": 2.0,
+            "confidence": 0.6799
+        },
+        {
+            "cell_id": 23,
+            "center": [
+                517,
+                934
+            ],
+            "her2_count": 3,
+            "cep17_count": 2,
+            "ratio": 1.5,
+            "confidence": 0.6736
+        },
+        {
+            "cell_id": 24,
+            "center": [
+                1275,
+                950
+            ],
+            "her2_count": 4,
+            "cep17_count": 2,
+            "ratio": 2.0,
+            "confidence": 0.6609
+        },
+        {
+            "cell_id": 25,
+            "center": [
+                628,
+                605
+            ],
+            "her2_count": 4,
+            "cep17_count": 2,
+            "ratio": 2.0,
+            "confidence": 0.6444
+        },
+        {
+            "cell_id": 26,
+            "center": [
+                663,
+                1303
+            ],
+            "her2_count": 3,
+            "cep17_count": 2,
+            "ratio": 1.5,
+            "confidence": 0.6332
+        },
+        {
+            "cell_id": 27,
+            "center": [
+                817,
+                364
+            ],
+            "her2_count": 4,
+            "cep17_count": 2,
+            "ratio": 2.0,
+            "confidence": 0.6126
+        },
+        {
+            "cell_id": 28,
+            "center": [
+                177,
+                1391
+            ],
+            "her2_count": 3,
+            "cep17_count": 2,
+            "ratio": 1.5,
+            "confidence": 0.5999
+        }
+    ],
+    "engine": "yolo26",
+    "engine_label": "Ultralytics YOLO26 (yolo26n-seg + yolo26n, NMS-Free E2E)",
+    "processing_time_sec": 2.39,
+    "image_metadata": {
+        "height": 1500,
+        "width": 1500,
+        "channels": 3,
+        "mean_intensity": 232.25,
+        "is_standard_dish_size": true
+    },
+    "input_image": "dish_test_002.png",
+    "quality_metrics": {
+        "mean_cell_confidence": 0.7501,
+        "mean_cell_area_px": 4794.0,
+        "mean_her2_confidence": 0.6278,
+        "mean_cep17_confidence": 0.6298,
+        "mean_signal_snr": 3.62
+    },
+    "yolo26_model_metrics": {
+        "architecture": "Ultralytics YOLO26 (End-to-End NMS-Free, DFL-Free, STAL, ProgLoss)",
+        "device": "cpu",
+        "stage1_cell_segmentation": {
+            "base_model": "yolo26n-seg.pt",
+            "weights_path": "models/yolo26_cell_seg.pt",
+            "epochs": 25,
+            "imgsz": 640,
+            "train_time_sec": 511.01,
+            "test_box_precision": 0.8508,
+            "test_box_recall": 0.9507,
+            "test_box_map50": 0.9491,
+            "test_mask_map50": 0.9491,
+            "test_mask_map50_95": 0.7242
+        },
+        "stage2_signal_detection": {
+            "base_model": "yolo26n.pt",
+            "weights_path": "models/yolo26_signal_det.pt",
+            "epochs": 30,
+            "imgsz": 160,
+            "train_time_sec": 510.54,
+            "test_precision": 0.9975,
+            "test_recall": 1.0,
+            "test_map50": 1.0,
+            "test_map50_95": 0.7682
+        }
+    },
+    "evaluation_metrics": {
+        "has_ground_truth": false
+    },
+    "execution_log": "==========================================================================\n      HER2 GENE COPY NUMBER AUTOMATED QUANTIFICATION SYSTEM (YOLO26)      \n     Two-Stage Deep Learning Pipeline & Quantitative Evaluation (v3.0)    \n==========================================================================\n[*] Patient ID     : test-002\n[*] Input Image    : dataset_yolo/cell_seg/images/test/dish_test_002.png\n[*] Active Engine  : Ultralytics YOLO26 (yolo26n-seg + yolo26n, NMS-Free E2E)\n\n[Step 1/6] Loading and inspecting image...\n    - Dimensions    : 1500 x 1500 px\n    - Channels      : 3\n    - Mean Intensity: 232.25\n\n[Step 2/6] Preprocessing (illumination normalization + LAB-CLAHE)...\n\n[Step 3/6] Stage 1 YOLO26-seg nucleus segmentation (Top-100 cells)...\n    - Valid Diagnostically Relevant Nuclei Found: 28\n\n[Step 4/6] Stage 2 YOLO26 batched HER2 (black) & CEP17 (red) detection...\n    - Finished signal detection across 28 cells.\n\n[Step 5/6] Computing HER2/CEP17 ratio & performance metrics...\n\n[Step 6/6] Generating visual diagnostic & metric outputs...\n    - Saved Annotated Slide   : F:\\CSIR\\csir project\\outputs\\test-002_annotated_slide.png\n    - Saved Cropped Gallery   : F:\\CSIR\\csir project\\outputs\\test-002_cell_gallery.png\n    - Saved Figure 7 Stages   : F:\\CSIR\\csir project\\outputs\\test-002_figure7_stages.png\n    - Saved Clinical JSON     : F:\\CSIR\\csir project\\outputs\\test-002_clinical_report.json\n\n==========================================================================\n                    CLINICAL DIAGNOSTIC REPORT                        \n==========================================================================\n Patient ID            : test-002\n Detection Engine      : Ultralytics YOLO26 (yolo26n-seg + yolo26n, NMS-Free E2E)\n Total Analyzed Cells  : 28\n Sum HER2 (Black Dots) : 97\n Sum CEP17 (Red Dots)  : 56\n HER2 / CEP17 Ratio    : 1.73\n Avg HER2 Copy / Cell  : 3.46\n Diagnostic Status     : >>> NEGATIVE <<< (ASCO/CAP Group 5)\n Cancer Classification : HER2-Negative Breast Carcinoma (Non-Amplified; Luminal or Triple-Negative pending ER/PR IHC)\n Processing Time       : 2.39 s\n Mean Cell Confidence  : 0.7501 | Mean Signal SNR: 3.62\n=========================================================================="
+}
