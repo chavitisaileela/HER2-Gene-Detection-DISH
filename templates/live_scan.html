@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Page 2: Real-Time Doctor Breast Tissue Scanner (YOLO26)</title>
+    <style>
+        :root {
+            --primary: #1976d2;
+            --primary-dark: #115293;
+            --accent: #00796b;
+            --success: #2e7d32;
+            --danger: #d32f2f;
+            --border: #e0e0e0;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+        body { background-color: #f1f3f6; color: #202124; padding: 20px; }
+        .container { max-width: 1280px; margin: 0 auto; background: #fff; border-radius: 10px; box-shadow: 0 2px 12px rgba(0,0,0,0.08); }
+        header { background: linear-gradient(135deg, #ffffff 0%, #f1f7fc 100%); padding: 20px 28px; border-bottom: 2px solid var(--border); border-radius: 10px 10px 0 0; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; }
+        h1 { font-size: 22px; font-weight: 700; color: #111827; }
+        p.subtitle { color: #5f6368; font-size: 13px; margin-top: 4px; }
+        .header-actions { display: flex; align-items: center; gap: 10px; position: relative; }
+
+        /* Page Switcher Tabs */
+        .nav-tabs { display: flex; gap: 8px; background: #f1f5f9; padding: 10px 28px; border-bottom: 1px solid var(--border); }
+        .nav-tab { padding: 8px 18px; border-radius: 6px; text-decoration: none; font-size: 13.5px; font-weight: 600; color: #334155; border: 1px solid transparent; transition: 0.15s; }
+        .nav-tab:hover { background: #e2e8f0; }
+        .nav-tab.active { background: var(--primary); color: #fff; }
+
+        /* Illuminated 3-Dots Action Menu */
+        @keyframes glowPulse {
+            0%, 100% { box-shadow: 0 0 8px rgba(25, 118, 210, 0.40), 0 0 18px rgba(0, 121, 107, 0.20); }
+            50% { box-shadow: 0 0 14px rgba(25, 118, 210, 0.72), 0 0 26px rgba(0, 121, 107, 0.42); }
+        }
+        .menu-wrapper { position: relative; display: inline-block; }
+        .dots-menu-btn {
+            width: 40px; height: 40px; border-radius: 50%;
+            border: 1.5px solid rgba(25, 118, 210, 0.55);
+            background: linear-gradient(145deg, #ffffff, #e8f1fd);
+            color: var(--primary-dark);
+            display: inline-flex; align-items: center; justify-content: center;
+            cursor: pointer; animation: glowPulse 2.4s infinite ease-in-out;
+        }
+        .dots-menu-btn:hover { transform: scale(1.07); }
+        .dropdown-menu {
+            display: none; position: absolute; right: 0; top: 48px; min-width: 240px;
+            background: #fff; border: 1px solid #d5e1ef; border-radius: 8px;
+            box-shadow: 0 10px 28px rgba(15, 23, 42, 0.16); z-index: 999; padding: 6px;
+        }
+        .dropdown-menu.open { display: block; }
+        .dropdown-item {
+            width: 100%; display: flex; align-items: center; gap: 10px;
+            padding: 10px 12px; border: none; background: transparent;
+            color: #1f2937; font-size: 13.5px; font-weight: 600; text-align: left;
+            border-radius: 6px; cursor: pointer;
+        }
+        .dropdown-item:hover { background: #eef5ff; color: var(--primary-dark); }
+
+        .main-content { padding: 24px 28px; }
+        .policy-banner {
+            background: #eef6ff; border-left: 4px solid var(--primary); color: #1e3a8a;
+            padding: 12px 16px; border-radius: 6px; font-size: 13.5px; margin-bottom: 20px;
+            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+        }
+
+        .controls-bar {
+            display: flex; gap: 12px; align-items: center; flex-wrap: wrap;
+            background: #fafafa; border: 1px solid var(--border); border-radius: 8px; padding: 14px 18px; margin-bottom: 20px;
+        }
+        select { padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 5px; font-size: 13.5px; background: #fff; }
+        .btn { border: none; padding: 10px 18px; border-radius: 5px; font-weight: 600; font-size: 13.5px; cursor: pointer; transition: 0.15s; }
+        .btn-start { background: #0f766e; color: #fff; }
+        .btn-start:hover { background: #115e59; }
+        .btn-stop { background: #dc2626; color: #fff; }
+        .btn-stop:hover { background: #b91c1c; }
+        .btn-freeze { background: #1976d2; color: #fff; }
+        .btn-freeze:hover { background: #115293; }
+
+        .scanner-layout { display: grid; grid-template-columns: 1.45fr 1fr; gap: 22px; align-items: start; }
+        @media (max-width: 960px) { .scanner-layout { grid-template-columns: 1fr; } }
+
+        .viewport-box {
+            position: relative; background: #0b1120; border-radius: 10px; overflow: hidden;
+            border: 2px solid #1e293b; min-height: 440px; display: flex; align-items: center; justify-content: center;
+        }
+        #liveVideo { width: 100%; height: auto; display: block; }
+        #overlayCanvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+        .viewport-placeholder {
+            position: absolute; color: #cbd5e1; text-align: center; padding: 30px; font-size: 14px; max-width: 420px;
+        }
+        .live-badge {
+            position: absolute; top: 12px; left: 12px; background: rgba(15, 23, 42, 0.85); color: #fff;
+            padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; display: flex; align-items: center; gap: 7px;
+        }
+        .live-dot { width: 9px; height: 9px; border-radius: 50%; background: #94a3b8; }
+        .live-dot.active { background: #22c55e; box-shadow: 0 0 8px #22c55e; }
+
+        .hud-panel { display: flex; flex-direction: column; gap: 14px; }
+        .cancer-box {
+            padding: 16px; border-radius: 8px; border: 1px solid var(--border); background: #f8fafc;
+        }
+        .cancer-label { font-size: 11.5px; font-weight: 700; text-transform: uppercase; color: #64748b; }
+        .cancer-value { font-size: 17px; font-weight: 700; color: #0f172a; margin-top: 5px; }
+        .status-pill { display: inline-block; padding: 4px 12px; border-radius: 14px; font-size: 12px; font-weight: 700; margin-top: 8px; }
+        .pill-pos { background: #fee2e2; color: #b91c1c; }
+        .pill-neg { background: #dcfce7; color: #166534; }
+        .pill-eq { background: #fef3c7; color: #92400e; }
+        .pill-idle { background: #e2e8f0; color: #475569; }
+
+        .hud-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+        .hud-card { background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 13px; text-align: center; }
+        .hud-card .t { font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase; }
+        .hud-card .v { font-size: 22px; font-weight: 700; color: #1d4ed8; margin-top: 4px; }
+
+        .legend { display: flex; gap: 16px; font-size: 12.5px; margin-top: 12px; flex-wrap: wrap; }
+        .legend-item { display: flex; align-items: center; gap: 6px; }
+        .sq { width: 12px; height: 12px; border: 2px solid #00c853; display: inline-block; }
+        .dot-b { width: 12px; height: 12px; border: 2px solid #2563eb; border-radius: 50%; display: inline-block; }
+        .dot-r { width: 12px; height: 12px; border: 2px solid #dc2626; border-radius: 50%; display: inline-block; }
+
+        @media print {
+            body { background: #fff !important; padding: 0 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            .no-print { display: none !important; }
+            .container { box-shadow: none !important; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div>
+                <h1>Page 2: Real-Time Doctor Breast Tissue Scanner (YOLO26)</h1>
+                <p class="subtitle">Live Microscope / Camera Stream Detection &bull; Squares (Nuclei/Boxes) + Circles (HER2 &amp; CEP17 Signals)</p>
+            </div>
+            <div class="header-actions no-print">
+                <div class="menu-wrapper" id="actionMenuWrapper">
+                    <button type="button" class="dots-menu-btn" id="dotsMenuBtn" aria-label="Print or Download Snapshot" title="Print / Save Snapshot">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                            <circle cx="12" cy="5" r="2.2"/>
+                            <circle cx="12" cy="12" r="2.2"/>
+                            <circle cx="12" cy="19" r="2.2"/>
+                        </svg>
+                    </button>
+                    <div class="dropdown-menu" id="actionDropdown">
+                        <button type="button" class="dropdown-item" onclick="window.print()">
+                            <span>&#128424;</span> Print / Save Live Scan as PDF
+                        </button>
+                        <button type="button" class="dropdown-item" onclick="downloadLiveSnapshot()">
+                            <span>&#11015;</span> Download Annotated Frame (.png)
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <nav class="nav-tabs no-print">
+            <a href="/" class="nav-tab">Page 1: Slide Analysis &amp; Model Comparison</a>
+            <a href="/live-scan" class="nav-tab active">Page 2: Real-Time Doctor Live Scanner</a>
+        </nav>
+
+        <div class="main-content">
+            <div class="policy-banner">
+                <span><strong>Clinical Live Scanner Mode:</strong> Strictly real-time microscope/camera stream detection on breast tissue. <em>Photo, file, and PDF uploads are disabled on Page 2.</em></span>
+                <span>Active Model: <strong>{{ active_engine.upper() }}</strong></span>
+            </div>
+
+            <div class="controls-bar no-print">
+                <label for="cameraSelect" style="font-size:12px; font-weight:700; color:#334155;">Microscope / Camera:</label>
+                <select id="cameraSelect"></select>
+                <select id="liveEngineSelect">
+                    <option value="yolo26" {% if active_engine == 'yolo26' %}selected{% endif %}>YOLO26 (yolo26n-seg + yolo26n)</option>
+                    <option value="cv" {% if active_engine == 'cv' %}selected{% endif %}>Adaptive CV Engine</option>
+                </select>
+                <button type="button" class="btn btn-start" id="startBtn" onclick="startLiveScanner()">Start Live Scan</button>
+                <button type="button" class="btn btn-freeze" id="pauseBtn" onclick="togglePause()" disabled>Freeze Frame</button>
+                <button type="button" class="btn btn-stop" id="stopBtn" onclick="stopLiveScanner()" disabled>Stop Camera</button>
+                <span id="latencyBadge" style="margin-left:auto; font-size:12.5px; font-weight:700; color:#0f766e;">Idle</span>
+            </div>
+
+            <div class="scanner-layout">
+                <div>
+                    <div class="viewport-box">
+                        <video id="liveVideo" autoplay playsinline muted></video>
+                        <canvas id="overlayCanvas"></canvas>
+                        <div class="live-badge">
+                            <span class="live-dot" id="liveDot"></span>
+                            <span id="liveStateText">CAMERA STANDBY</span>
+                        </div>
+                        <div class="viewport-placeholder" id="placeholderMsg">
+                            <strong>Doctor Microscope Camera Ready</strong><br><br>
+                            Connect your brightfield microscope camera or system webcam and click <strong>Start Live Scan</strong> to detect breast tumor nuclei (squares) and HER2 / CEP17 signals (circles + squares) in real time.
+                        </div>
+                    </div>
+                    <div class="legend">
+                        <div class="legend-item"><span class="sq"></span> Tumor Nucleus (Green Square)</div>
+                        <div class="legend-item"><span class="dot-b"></span> HER2 Black Signal (Blue Circle + Square)</div>
+                        <div class="legend-item"><span class="dot-r"></span> CEP17 Red Signal (Red Circle + Square)</div>
+                    </div>
+                </div>
+
+                <div class="hud-panel">
+                    <div class="cancer-box">
+                        <div class="cancer-label">Real-Time Cancer Classification</div>
+                        <div class="cancer-value" id="cancerTypeText">Awaiting Live Scan...</div>
+                        <span class="status-pill pill-idle" id="statusBadge">STANDBY</span>
+                        <p id="clinicalText" style="font-size:12.5px; color:#475569; margin-top:10px; line-height:1.45;">
+                            Start live scanning over breast tissue to compute HER2/CEP17 status and ASCO/CAP group continuously.
+                        </p>
+                    </div>
+
+                    <div class="hud-grid">
+                        <div class="hud-card">
+                            <div class="t">Nuclei Detected</div>
+                            <div class="v" id="valCells">0</div>
+                        </div>
+                        <div class="hud-card">
+                            <div class="t">HER2 / CEP17 Ratio</div>
+                            <div class="v" id="valRatio">0.00</div>
+                        </div>
+                        <div class="hud-card">
+                            <div class="t">HER2 (Black Dots)</div>
+                            <div class="v" id="valHer2">0</div>
+                        </div>
+                        <div class="hud-card">
+                            <div class="t">CEP17 (Red Dots)</div>
+                            <div class="v" id="valCep17">0</div>
+                        </div>
+                        <div class="hud-card">
+                            <div class="t">Avg HER2 / Cell</div>
+                            <div class="v" id="valAvgHer2">0.00</div>
+                        </div>
+                        <div class="hud-card">
+                            <div class="t">ASCO/CAP Group</div>
+                            <div class="v" id="valGroup" style="font-size:16px; margin-top:9px;">--</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <canvas id="captureCanvas" style="display:none;"></canvas>
+
+    <script>
+        // Menu dropdown logic
+        (function () {
+            const btn = document.getElementById("dotsMenuBtn");
+            const menu = document.getElementById("actionDropdown");
+            const wrapper = document.getElementById("actionMenuWrapper");
+            if (btn && menu && wrapper) {
+                btn.addEventListener("click", (e) => { e.stopPropagation(); menu.classList.toggle("open"); });
+                document.addEventListener("click", (e) => { if (!wrapper.contains(e.target)) menu.classList.remove("open"); });
+            }
+        })();
+
+        let mediaStream = null;
+        let scanning = false;
+        let paused = false;
+        let inFlight = false;
+        let timerHandle = null;
+
+        async function populateCameras() {
+            const select = document.getElementById("cameraSelect");
+            if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+            try {
+                const devices = await navigator.mediaDevices.enumerateDevices();
+                const cams = devices.filter(d => d.kind === "videoinput");
+                select.innerHTML = "";
+                if (cams.length === 0) {
+                    const opt = document.createElement("option");
+                    opt.value = "";
+                    opt.textContent = "Default Camera";
+                    select.appendChild(opt);
+                } else {
+                    cams.forEach((cam, idx) => {
+                        const opt = document.createElement("option");
+                        opt.value = cam.deviceId;
+                        opt.textContent = cam.label || `Microscope / Camera ${idx + 1}`;
+                        select.appendChild(opt);
+                    });
+                }
+            } catch (e) {
+                console.warn("Camera enumeration unavailable:", e);
+            }
+        }
+        populateCameras();
+
+        async function startLiveScanner() {
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                alert("Live camera API is unavailable in this browser context.");
+                return;
+            }
+            stopLiveScanner();
+            const devId = document.getElementById("cameraSelect").value;
+            const constraints = {
+                video: devId ? { deviceId: { exact: devId }, width: { ideal: 1280 }, height: { ideal: 720 } }
+                             : { facingMode: "environment", width: { ideal: 1280 }, height: { ideal: 720 } },
+                audio: false
+            };
+
+            try {
+                mediaStream = await navigator.mediaDevices.getUserMedia(constraints);
+                const video = document.getElementById("liveVideo");
+                video.srcObject = mediaStream;
+                await video.play();
+                await populateCameras();
+
+                document.getElementById("placeholderMsg").style.display = "none";
+                document.getElementById("liveDot").classList.add("active");
+                document.getElementById("liveStateText").textContent = "LIVE SCANNING";
+                document.getElementById("startBtn").disabled = true;
+                document.getElementById("pauseBtn").disabled = false;
+                document.getElementById("stopBtn").disabled = false;
+
+                scanning = true;
+                paused = false;
+                scheduleNextFrame();
+            } catch (err) {
+                alert("Could not access microscope/webcam stream: " + err.message);
+            }
+        }
+
+        function togglePause() {
+            paused = !paused;
+            const btn = document.getElementById("pauseBtn");
+            btn.textContent = paused ? "Resume Scan" : "Freeze Frame";
+            document.getElementById("liveStateText").textContent = paused ? "FRAME FROZEN" : "LIVE SCANNING";
+            const video = document.getElementById("liveVideo");
+            if (paused) video.pause();
+            else {
+                video.play();
+                scheduleNextFrame();
+            }
+        }
+
+        function stopLiveScanner() {
+            scanning = false;
+            paused = false;
+            if (timerHandle) clearTimeout(timerHandle);
+            if (mediaStream) {
+                mediaStream.getTracks().forEach(t => t.stop());
+                mediaStream = null;
+            }
+            const video = document.getElementById("liveVideo");
+            video.srcObject = null;
+            const canvas = document.getElementById("overlayCanvas");
+            canvas.getContext("2d").clearRect(0, 0, canvas.width, canvas.height);
+
+            document.getElementById("placeholderMsg").style.display = "block";
+            document.getElementById("liveDot").classList.remove("active");
+            document.getElementById("liveStateText").textContent = "CAMERA STANDBY";
+            document.getElementById("latencyBadge").textContent = "Idle";
+            document.getElementById("startBtn").disabled = false;
+            document.getElementById("pauseBtn").disabled = true;
+            document.getElementById("pauseBtn").textContent = "Freeze Frame";
+            document.getElementById("stopBtn").disabled = true;
+        }
+
+        function scheduleNextFrame() {
+            if (!scanning || paused) return;
+            timerHandle = setTimeout(processCurrentFrame, 350);
+        }
+
+        async function processCurrentFrame() {
+            if (!scanning || paused || inFlight) {
+                scheduleNextFrame();
+                return;
+            }
+            const video = document.getElementById("liveVideo");
+            if (!video.videoWidth || !video.videoHeight) {
+                scheduleNextFrame();
+                return;
+            }
+
+            inFlight = true;
+            const cap = document.getElementById("captureCanvas");
+            cap.width = video.videoWidth;
+            cap.height = video.videoHeight;
+            cap.getContext("2d").drawImage(video, 0, 0, cap.width, cap.height);
+            const dataUrl = cap.toDataURL("image/jpeg", 0.85);
+            const engine = document.getElementById("liveEngineSelect").value;
+
+            try {
+                const resp = await fetch("/api/live_scan_frame", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        source_type: "live_camera",
+                        engine: engine,
+                        frame: dataUrl
+                    })
+                });
+                const res = await resp.json();
+                if (resp.ok) {
+                    drawLiveOverlay(res);
+                    updateLiveHud(res);
+                }
+            } catch (e) {
+                console.warn("Live scan frame error:", e);
+            } finally {
+                inFlight = false;
+                scheduleNextFrame();
+            }
+        }
+
+        function drawLiveOverlay(res) {
+            const canvas = document.getElementById("overlayCanvas");
+            canvas.width = res.frame_width;
+            canvas.height = res.frame_height;
+            const ctx = canvas.getContext("2d");
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            (res.detections || []).forEach(cell => {
+                const [x, y, w, h] = cell.bbox;
+                // Green square bounding box for nucleus
+                ctx.strokeStyle = "#00e676";
+                ctx.lineWidth = 2.5;
+                ctx.strokeRect(x, y, w, h);
+
+                const tag = `#${cell.cell_id} H:${cell.her2_count} C:${cell.cep17_count}`;
+                ctx.font = "bold 12px sans-serif";
+                const tw = ctx.measureText(tag).width + 8;
+                ctx.fillStyle = "rgba(0, 165, 65, 0.9)";
+                ctx.fillRect(x, Math.max(0, y - 18), tw, 18);
+                ctx.fillStyle = "#ffffff";
+                ctx.fillText(tag, x + 4, Math.max(13, y - 4));
+
+                // Blue circle + square for HER2 (black) signals
+                cell.her2_signals.forEach(s => {
+                    const [sx, sy] = s.pos;
+                    const r = s.radius + 2;
+                    ctx.strokeStyle = "#3b82f6";
+                    ctx.lineWidth = 1.6;
+                    ctx.beginPath();
+                    ctx.arc(sx, sy, r, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.strokeRect(sx - r - 2, sy - r - 2, (r + 2) * 2, (r + 2) * 2);
+                });
+
+                // Red circle + square for CEP17 (red) signals
+                cell.cep17_signals.forEach(s => {
+                    const [sx, sy] = s.pos;
+                    const r = s.radius + 2;
+                    ctx.strokeStyle = "#ef4444";
+                    ctx.lineWidth = 1.6;
+                    ctx.beginPath();
+                    ctx.arc(sx, sy, r, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.strokeRect(sx - r - 2, sy - r - 2, (r + 2) * 2, (r + 2) * 2);
+                });
+            });
+        }
+
+        function updateLiveHud(res) {
+            document.getElementById("latencyBadge").textContent = `${res.inference_ms} ms (${res.engine.toUpperCase()})`;
+            document.getElementById("valCells").textContent = res.total_cells;
+            document.getElementById("valRatio").textContent = res.her2_cep17_ratio;
+            document.getElementById("valHer2").textContent = res.total_her2;
+            document.getElementById("valCep17").textContent = res.total_cep17;
+            document.getElementById("valAvgHer2").textContent = res.avg_her2_per_cell;
+            document.getElementById("valGroup").textContent = res.asco_cap_group;
+            document.getElementById("cancerTypeText").textContent = res.cancer_type;
+            document.getElementById("clinicalText").textContent = res.clinical_interpretation;
+
+            const badge = document.getElementById("statusBadge");
+            badge.textContent = res.status;
+            badge.className = "status-pill " + (
+                res.status === "POSITIVE" ? "pill-pos" :
+                res.status === "NEGATIVE" ? "pill-neg" :
+                res.status === "EQUIVOCAL" ? "pill-eq" : "pill-idle"
+            );
+        }
+
+        function downloadLiveSnapshot() {
+            const video = document.getElementById("liveVideo");
+            const overlay = document.getElementById("overlayCanvas");
+            if (!video.videoWidth) {
+                alert("Start the live camera scanner first to capture an annotated frame.");
+                return;
+            }
+            const out = document.createElement("canvas");
+            out.width = video.videoWidth;
+            out.height = video.videoHeight;
+            const ctx = out.getContext("2d");
+            ctx.drawImage(video, 0, 0, out.width, out.height);
+            ctx.drawImage(overlay, 0, 0, out.width, out.height);
+            const a = document.createElement("a");
+            a.href = out.toDataURL("image/png");
+            a.download = `HER2_Live_Scan_${Date.now()}.png`;
+            a.click();
+        }
+    </script>
+</body>
+</html>

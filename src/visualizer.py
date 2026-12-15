@@ -17,12 +17,19 @@ class DISHVisualizer:
     """Generates visual overlays, confusion matrices, and deviation charts for DISH analysis."""
 
     @staticmethod
+    def _draw_signal_square_and_circle(img: np.ndarray, cx: int, cy: int, radius: int, color: tuple, thickness: int = 1):
+        """Draws both a localization circle and a YOLO detection square around a signal dot."""
+        cv2.circle(img, (cx, cy), radius + 2, color, thickness, cv2.LINE_AA)
+        half = radius + 4
+        cv2.rectangle(img, (cx - half, cy - half), (cx + half, cy + half), color, thickness)
+
+    @staticmethod
     def draw_annotated_slide(
         img_bgr: np.ndarray, cells: List[Dict[str, Any]], draw_signals: bool = True
     ) -> np.ndarray:
         """
-        Draws green bounding boxes around detected cells and annotates them
-        with HER2/CEP17 counts (matching Figure 4 of the paper).
+        Draws green square bounding boxes around detected nuclei and both squares + circles
+        around HER2 (blue) and CEP17 (red) signals.
         """
         annotated = img_bgr.copy()
 
@@ -31,17 +38,18 @@ class DISHVisualizer:
             her2_cnt = cell.get("her2_count", 0)
             cep17_cnt = cell.get("cep17_count", 0)
 
+            # Green square bounding box around cancer cell nucleus
             cv2.rectangle(annotated, (x, y), (x + w, y + h), (0, 200, 0), 2)
 
-            label = f"H:{her2_cnt} C:{cep17_cnt}"
-            (lw, lh), _ = cv2.getTextSize(label, cv2.FONT_HERSHEY_SIMPLEX, 0.45, 1)
-            cv2.rectangle(annotated, (x, max(0, y - lh - 6)), (x + lw + 4, y), (0, 180, 0), -1)
+            label = f"#{cell.get('cell_id', '')} H:{her2_cnt} C:{cep17_cnt}"
+            (lw, lh), _ = cv2.getTextSize(label, cv2.FONT_HERSHEY_SIMPLEX, 0.42, 1)
+            cv2.rectangle(annotated, (x, max(0, y - lh - 6)), (x + lw + 6, y), (0, 175, 0), -1)
             cv2.putText(
                 annotated,
                 label,
-                (x + 2, max(lh + 2, y - 3)),
+                (x + 3, max(lh + 2, y - 3)),
                 cv2.FONT_HERSHEY_SIMPLEX,
-                0.45,
+                0.42,
                 (255, 255, 255),
                 1,
                 cv2.LINE_AA,
@@ -50,10 +58,10 @@ class DISHVisualizer:
             if draw_signals:
                 for sig in cell.get("her2_signals", []):
                     gx, gy = sig["global_pos"]
-                    cv2.circle(annotated, (gx, gy), sig["radius"] + 2, (255, 0, 0), 1)
+                    DISHVisualizer._draw_signal_square_and_circle(annotated, gx, gy, sig["radius"], (255, 90, 0), 1)
                 for sig in cell.get("cep17_signals", []):
                     gx, gy = sig["global_pos"]
-                    cv2.circle(annotated, (gx, gy), sig["radius"] + 2, (0, 0, 255), 1)
+                    DISHVisualizer._draw_signal_square_and_circle(annotated, gx, gy, sig["radius"], (0, 0, 240), 1)
 
         return annotated
 
@@ -63,7 +71,7 @@ class DISHVisualizer:
     ) -> np.ndarray:
         """
         Generates a horizontal strip gallery of cropped individual cells
-        with their detected signals (replicating the 'Crop Images' strip in Figure 4).
+        with square boxes and circles around detected signals.
         """
         if not cells:
             return np.ones((thumb_size, thumb_size, 3), dtype=np.uint8) * 255
@@ -77,10 +85,10 @@ class DISHVisualizer:
 
             for sig in cell.get("her2_signals", []):
                 lx, ly = sig["local_pos"]
-                cv2.circle(crop, (lx, ly), sig["radius"] + 2, (255, 0, 0), 1)
+                DISHVisualizer._draw_signal_square_and_circle(crop, lx, ly, sig["radius"], (255, 90, 0), 1)
             for sig in cell.get("cep17_signals", []):
                 lx, ly = sig["local_pos"]
-                cv2.circle(crop, (lx, ly), sig["radius"] + 2, (0, 0, 255), 1)
+                DISHVisualizer._draw_signal_square_and_circle(crop, lx, ly, sig["radius"], (0, 0, 240), 1)
 
             padded = np.ones((thumb_size, thumb_size, 3), dtype=np.uint8) * 244
             scale = min((thumb_size - 24) / max(w, 1), (thumb_size - 28) / max(h, 1))
@@ -140,25 +148,25 @@ class DISHVisualizer:
         cv2.addWeighted(mask_overlay, 0.32, panel_a, 0.68, 0, panel_a)
         cv2.putText(panel_a, "(a) Nucleus Segmentation", (15, 30), cv2.FONT_HERSHEY_SIMPLEX, 0.65, (0, 110, 0), 2, cv2.LINE_AA)
 
-        # Panel B: HER2 Black Signal Annotation
+        # Panel B: HER2 Black Signal Annotation (Square + Circle)
         panel_b = base_roi.copy()
         for cell in cells:
             for sig in cell.get("her2_signals", []):
                 gx, gy = sig["global_pos"]
                 if x0 <= gx < x0 + cw and y0 <= gy < y0 + ch:
-                    cv2.circle(panel_b, (gx - x0, gy - y0), sig["radius"] + 3, (255, 60, 0), 2)
+                    DISHVisualizer._draw_signal_square_and_circle(panel_b, gx - x0, gy - y0, sig["radius"] + 1, (255, 90, 0), 2)
         cv2.putText(panel_b, "(b) HER2 Annotation (Black)", (15, 30), cv2.FONT_HERSHEY_SIMPLEX, 0.65, (190, 0, 0), 2, cv2.LINE_AA)
 
-        # Panel C: CEP17 Red Signal Annotation
+        # Panel C: CEP17 Red Signal Annotation (Square + Circle)
         panel_c = base_roi.copy()
         for cell in cells:
             for sig in cell.get("cep17_signals", []):
                 gx, gy = sig["global_pos"]
                 if x0 <= gx < x0 + cw and y0 <= gy < y0 + ch:
-                    cv2.circle(panel_c, (gx - x0, gy - y0), sig["radius"] + 3, (0, 0, 255), 2)
+                    DISHVisualizer._draw_signal_square_and_circle(panel_c, gx - x0, gy - y0, sig["radius"] + 1, (0, 0, 240), 2)
         cv2.putText(panel_c, "(c) CEP17 Annotation (Red)", (15, 30), cv2.FONT_HERSHEY_SIMPLEX, 0.65, (0, 0, 210), 2, cv2.LINE_AA)
 
-        # Panel D: Merged Detection Output
+        # Panel D: Merged Detection Output (Cell Squares + Signal Circles/Squares)
         panel_d = base_roi.copy()
         for cell in cells:
             x, y, bw, bh = cell["bbox"]
@@ -166,10 +174,10 @@ class DISHVisualizer:
                 cv2.rectangle(panel_d, (x - x0, y - y0), (x - x0 + bw, y - y0 + bh), (0, 200, 0), 2)
                 for sig in cell.get("her2_signals", []):
                     gx, gy = sig["global_pos"]
-                    cv2.circle(panel_d, (gx - x0, gy - y0), sig["radius"] + 2, (255, 0, 0), 1)
+                    DISHVisualizer._draw_signal_square_and_circle(panel_d, gx - x0, gy - y0, sig["radius"], (255, 90, 0), 1)
                 for sig in cell.get("cep17_signals", []):
                     gx, gy = sig["global_pos"]
-                    cv2.circle(panel_d, (gx - x0, gy - y0), sig["radius"] + 2, (0, 0, 255), 1)
+                    DISHVisualizer._draw_signal_square_and_circle(panel_d, gx - x0, gy - y0, sig["radius"], (0, 0, 240), 1)
         cv2.putText(panel_d, "(d) Final Merged Detection", (15, 30), cv2.FONT_HERSHEY_SIMPLEX, 0.65, (0, 120, 0), 2, cv2.LINE_AA)
 
         top_row = np.hstack([panel_a, panel_b])

@@ -187,7 +187,8 @@ def run_pipeline(
     log(f" Sum CEP17 (Red Dots)  : {report['total_cep17']}")
     log(f" HER2 / CEP17 Ratio    : {report['her2_cep17_ratio']}")
     log(f" Avg HER2 Copy / Cell  : {report['avg_her2_per_cell']}")
-    log(f" Diagnostic Status     : >>> {report['status']} <<<")
+    log(f" Diagnostic Status     : >>> {report['status']} <<< ({report.get('asco_cap_group', '')})")
+    log(f" Cancer Classification : {report.get('cancer_type', '')}")
     log(f" Processing Time       : {report['processing_time_sec']} s")
     qm = report["quality_metrics"]
     log(f" Mean Cell Confidence  : {qm['mean_cell_confidence']} | Mean Signal SNR: {qm['mean_signal_snr']}")

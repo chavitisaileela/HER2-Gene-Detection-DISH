@@ -40,7 +40,7 @@ class YOLO26CellSegmenter:
     def __init__(
         self,
         weights_path: str,
-        conf_thresh: float = 0.35,
+        conf_thresh: float = 0.42,
         imgsz: int = 640,
         min_area: int = 500,
         max_area: int = 16000,
@@ -144,9 +144,30 @@ class YOLO26CellSegmenter:
                 "confidence": round(float(conf), 4),
             })
 
-        # Rank by YOLO26 confidence descending and retain Top-K
+        # Rank by YOLO26 confidence descending, deduplicate overlapping predictions, and retain Top-K
         candidate_cells.sort(key=lambda c: c["confidence"], reverse=True)
-        selected_cells = candidate_cells[:top_k]
+        deduped_cells = []
+        for cand in candidate_cells:
+            cx, cy = cand["center"]
+            bx, by, bw, bh = cand["bbox"]
+            is_dup = False
+            for kept in deduped_cells:
+                kx, ky = kept["center"]
+                if np.hypot(cx - kx, cy - ky) < 28.0:
+                    is_dup = True
+                    break
+                kbx, kby, kbw, kbh = kept["bbox"]
+                xa, ya = max(bx, kbx), max(by, kby)
+                xb, yb = min(bx + bw, kbx + kbw), min(by + bh, kby + kbh)
+                inter = max(0, xb - xa) * max(0, yb - ya)
+                union = bw * bh + kbw * kbh - inter
+                if union > 0 and (inter / union) > 0.35:
+                    is_dup = True
+                    break
+            if not is_dup:
+                deduped_cells.append(cand)
+
+        selected_cells = deduped_cells[:top_k]
 
         for idx, cell in enumerate(selected_cells, 1):
             cell["cell_id"] = idx
