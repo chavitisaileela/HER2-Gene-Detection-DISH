@@ -19,5 +19,15 @@ services:
         value: "1"
       - key: MALLOC_ARENA_MAX
         value: "2"
+      - key: YOLO_CONFIG_DIR
+        value: /tmp/ultralytics
+      - key: MPLCONFIGDIR
+        value: /tmp/matplotlib
+      - key: TORCH_HOME
+        value: /tmp/torch
+      - key: ULTRALYTICS_OFFLINE
+        value: "true"
+      - key: YOLO_AUTOINSTALL
+        value: "false"
       - key: FLASK_ENV
         value: production

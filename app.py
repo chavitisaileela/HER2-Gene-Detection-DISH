@@ -16,6 +16,8 @@ import gc
 import json
 import time
 import base64
+import tempfile
+import traceback
 import threading
 import subprocess
 import importlib.util
@@ -24,10 +26,22 @@ import numpy as np
 from flask import Flask, render_template, request, send_from_directory, jsonify
 from werkzeug.utils import secure_filename
 
+_TMP_ROOT = tempfile.gettempdir()
+_YOLO_CFG_DIR = os.path.join(_TMP_ROOT, "ultralytics")
+_MPL_CFG_DIR = os.path.join(_TMP_ROOT, "matplotlib")
+_TORCH_CACHE_DIR = os.path.join(_TMP_ROOT, "torch")
+for _d in (_YOLO_CFG_DIR, _MPL_CFG_DIR, _TORCH_CACHE_DIR):
+    os.makedirs(_d, exist_ok=True)
+
 os.environ.setdefault("OMP_NUM_THREADS", "1")
 os.environ.setdefault("MKL_NUM_THREADS", "1")
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 os.environ.setdefault("MALLOC_ARENA_MAX", "2")
+os.environ.setdefault("YOLO_CONFIG_DIR", _YOLO_CFG_DIR)
+os.environ.setdefault("MPLCONFIGDIR", _MPL_CFG_DIR)
+os.environ.setdefault("TORCH_HOME", _TORCH_CACHE_DIR)
+os.environ.setdefault("ULTRALYTICS_OFFLINE", "true")
+os.environ.setdefault("YOLO_AUTOINSTALL", "false")
 
 # Ensure project root and src are importable
 current_dir = os.path.dirname(os.path.abspath(__file__))
@@ -37,6 +51,7 @@ for p in (current_dir, src_dir):
         sys.path.insert(0, p)
 
 app = Flask(__name__, template_folder="templates")
+app.config["MAX_CONTENT_LENGTH"] = 50 * 1024 * 1024  # 50 MB upload cap for cloud stability
 
 DATA_DIR = os.path.join(current_dir, "data")
 OUTPUT_DIR = os.path.join(current_dir, "outputs")
@@ -61,13 +76,99 @@ def _resolve_engine_fast(requested_engine: str = "auto") -> str:
     return "yolo26" if has_weights else "cv"
 
 
+def _is_render_cloud() -> bool:
+    return str(os.environ.get("RENDER", "")).strip().lower() in {"1", "true", "yes"}
+
+
 def _subprocess_env() -> dict:
     env = os.environ.copy()
     env["OMP_NUM_THREADS"] = "1"
     env["MKL_NUM_THREADS"] = "1"
     env["OPENBLAS_NUM_THREADS"] = "1"
     env["MALLOC_ARENA_MAX"] = "2"
+    env["YOLO_CONFIG_DIR"] = _YOLO_CFG_DIR
+    env["MPLCONFIGDIR"] = _MPL_CFG_DIR
+    env["TORCH_HOME"] = _TORCH_CACHE_DIR
+    env["ULTRALYTICS_OFFLINE"] = "true"
+    env["YOLO_AUTOINSTALL"] = "false"
+    env["PYTHONIOENCODING"] = "utf-8"
     return env
+
+
+def _run_subprocess_with_fallback(
+    cmd_primary: list,
+    cmd_fallback: list | None,
+    primary_timeout: int,
+    fallback_timeout: int,
+    requested_engine: str,
+) -> tuple[int, str, str, str | None]:
+    """
+    Execute inference/benchmark subprocess with strict timeout & OOM/runtime fallback
+    so Flask/Gunicorn never throws an unhandled HTTP 500 or 502.
+    Returns: (returncode, stdout, stderr, fallback_note)
+    """
+    env = _subprocess_env()
+    fallback_note = None
+    primary_reason = None
+
+    try:
+        proc = subprocess.run(
+            cmd_primary,
+            cwd=current_dir,
+            env=env,
+            capture_output=True,
+            text=True,
+            timeout=primary_timeout,
+        )
+        if proc.returncode == 0:
+            return proc.returncode, proc.stdout or "", proc.stderr or "", None
+        primary_reason = f"exited with code {proc.returncode}"
+        print(
+            f"[WARN] Primary subprocess ({requested_engine}) failed ({primary_reason}): {(proc.stderr or proc.stdout or '')[-400:]}",
+            file=sys.stderr,
+            flush=True,
+        )
+    except subprocess.TimeoutExpired:
+        primary_reason = f"exceeded {primary_timeout}s cloud CPU limit"
+        print(
+            f"[WARN] Primary subprocess ({requested_engine}) timed out after {primary_timeout}s.",
+            file=sys.stderr,
+            flush=True,
+        )
+    except Exception as exc:
+        primary_reason = f"{type(exc).__name__}: {exc}"
+        print(
+            f"[WARN] Primary subprocess ({requested_engine}) raised {primary_reason}",
+            file=sys.stderr,
+            flush=True,
+        )
+
+    if cmd_fallback and requested_engine == "yolo26":
+        fallback_note = (
+            f"YOLO26 subprocess {primary_reason} on host resource limits; "
+            "automatically completed analysis using the low-memory Adaptive CV Engine."
+        )
+        try:
+            proc_fb = subprocess.run(
+                cmd_fallback,
+                cwd=current_dir,
+                env=env,
+                capture_output=True,
+                text=True,
+                timeout=fallback_timeout,
+            )
+            return proc_fb.returncode, proc_fb.stdout or "", proc_fb.stderr or "", fallback_note
+        except subprocess.TimeoutExpired:
+            return (
+                124,
+                "",
+                f"Fallback Adaptive CV subprocess exceeded {fallback_timeout}s timeout.",
+                fallback_note,
+            )
+        except Exception as exc_fb:
+            return 1, "", f"Fallback Adaptive CV failed: {exc_fb}", fallback_note
+
+    return 1, "", f"Subprocess failed ({primary_reason or 'unknown error'}).", None
 
 
 def _get_or_open_camera(cam_index: int = 0):
@@ -115,25 +216,41 @@ def _analyze_live_frame_bgr(frame_bgr: np.ndarray, requested_engine: str = "auto
     scaled_min_area = max(140, int(500 * area_scale))
 
     active_engine = _resolve_engine_fast(requested_engine)
+    fallback_note = None
+    if _is_render_cloud() and requested_engine == "auto" and active_engine == "yolo26":
+        # On Render 512 MB free tier, keep in-process live WebRTC streaming on CV
+        # so the Gunicorn worker never loads PyTorch weights into its 512 MB RAM ceiling.
+        active_engine = "cv"
+        fallback_note = "Cloud low-memory mode: live frame streaming uses Adaptive CV Engine."
+
     preprocessor = ImagePreprocessor(enable_flatfield=True, enable_clahe=False)
     pp = preprocessor.preprocess(frame_bgr, compute_enhanced=(active_engine != "yolo26"), compute_od=(active_engine != "yolo26"))
 
+    cells = None
     if active_engine == "yolo26":
-        from yolo26_engine import YOLO26CellSegmenter, YOLO26SignalDetector
-        segmenter = YOLO26CellSegmenter(
-            os.path.join(MODELS_DIR, "yolo26_cell_seg.pt"),
-            conf_thresh=0.38,
-            min_area=scaled_min_area,
-        )
-        cells = segmenter.segment_nuclei(frame_bgr, top_k=100, preprocessed=pp)
-        del segmenter
-        detector = YOLO26SignalDetector(
-            os.path.join(MODELS_DIR, "yolo26_signal_det.pt"),
-            conf_thresh=0.25,
-        )
-        cells = detector.quantify_slide(frame_bgr, cells, preprocessed=pp)
-        del detector
-    else:
+        try:
+            from yolo26_engine import YOLO26CellSegmenter, YOLO26SignalDetector
+            segmenter = YOLO26CellSegmenter(
+                os.path.join(MODELS_DIR, "yolo26_cell_seg.pt"),
+                conf_thresh=0.38,
+                min_area=scaled_min_area,
+            )
+            cells = segmenter.segment_nuclei(frame_bgr, top_k=100, preprocessed=pp)
+            del segmenter
+            detector = YOLO26SignalDetector(
+                os.path.join(MODELS_DIR, "yolo26_signal_det.pt"),
+                conf_thresh=0.25,
+            )
+            cells = detector.quantify_slide(frame_bgr, cells, preprocessed=pp)
+            del detector
+        except Exception as exc:
+            print(f"[WARN] Live-scan YOLO26 fallback to CV: {exc}", file=sys.stderr, flush=True)
+            active_engine = "cv"
+            fallback_note = f"YOLO26 live inference fallback ({type(exc).__name__}); used Adaptive CV Engine."
+            pp = preprocessor.preprocess(frame_bgr, compute_enhanced=True, compute_od=True)
+            cells = None
+
+    if cells is None:
         from cell_segmentation import CellSegmenter
         from signal_detector import SignalDetector
         segmenter = CellSegmenter(min_area=scaled_min_area)
@@ -179,6 +296,7 @@ def _analyze_live_frame_bgr(frame_bgr: np.ndarray, requested_engine: str = "auto
         "asco_cap_group": report["asco_cap_group"],
         "cancer_type": report["cancer_type"],
         "clinical_interpretation": report["clinical_interpretation"],
+        "fallback_note": fallback_note,
         "detections": detections,
     }
 
@@ -207,7 +325,7 @@ def analyze():
     sample_select = request.form.get("sample_select")
 
     if uploaded_file and uploaded_file.filename:
-        filename = secure_filename(uploaded_file.filename)
+        filename = secure_filename(uploaded_file.filename) or "uploaded_slide.png"
         save_path = os.path.join(DATA_DIR, f"{patient_id}_{filename}")
         uploaded_file.save(save_path)
         img_path = save_path
@@ -220,25 +338,21 @@ def analyze():
     json_path = os.path.join(OUTPUT_DIR, f"{patient_id}_clinical_report.json")
     analysis_error = None
     fallback_note = None
+    report = None
 
-    cmd = [
-        sys.executable,
-        main_script,
-        "--image", img_path,
-        "--patient_id", patient_id,
-        "--top_cells", "100",
-        "--engine", requested_engine,
-        "--output_dir", OUTPUT_DIR,
-        "--quiet",
-    ]
-    proc = subprocess.run(cmd, cwd=current_dir, env=_subprocess_env(), capture_output=True, text=True, timeout=160)
-
-    # Automatic low-memory fallback if YOLO26 subprocess was terminated by cloud RAM limit (SIGKILL / OOM)
-    if proc.returncode != 0 and requested_engine == "yolo26":
-        fallback_note = (
-            f"YOLO26 subprocess exited (code {proc.returncode}) on host resource limit; "
-            "automatically completed analysis using the low-memory Adaptive CV Engine."
-        )
+    if not os.path.exists(img_path):
+        analysis_error = f"Selected slide file was not found: {os.path.basename(img_path)}"
+    else:
+        cmd = [
+            sys.executable,
+            main_script,
+            "--image", img_path,
+            "--patient_id", patient_id,
+            "--top_cells", "100",
+            "--engine", requested_engine,
+            "--output_dir", OUTPUT_DIR,
+            "--quiet",
+        ]
         cmd_cv = [
             sys.executable,
             main_script,
@@ -249,17 +363,26 @@ def analyze():
             "--output_dir", OUTPUT_DIR,
             "--quiet",
         ]
-        proc = subprocess.run(cmd_cv, cwd=current_dir, env=_subprocess_env(), capture_output=True, text=True, timeout=160)
+        is_cloud = _is_render_cloud()
+        rc, out_txt, err_txt, fallback_note = _run_subprocess_with_fallback(
+            cmd_primary=cmd,
+            cmd_fallback=cmd_cv,
+            primary_timeout=80 if is_cloud else 155,
+            fallback_timeout=75 if is_cloud else 120,
+            requested_engine=requested_engine,
+        )
 
-    report = None
-    if proc.returncode == 0 and os.path.exists(json_path):
-        with open(json_path, "r", encoding="utf-8") as f:
-            report = json.load(f)
-        if fallback_note:
-            report["execution_log"] = f"[Notice] {fallback_note}\n\n" + report.get("execution_log", "")
-    else:
-        err_detail = (proc.stderr or proc.stdout or f"Process exited with code {proc.returncode}").strip()
-        analysis_error = f"Analysis failed: {err_detail[-400:]}"
+        if rc == 0 and os.path.exists(json_path):
+            try:
+                with open(json_path, "r", encoding="utf-8") as f:
+                    report = json.load(f)
+                if fallback_note:
+                    report["execution_log"] = f"[Notice] {fallback_note}\n\n" + report.get("execution_log", "")
+            except Exception as exc:
+                analysis_error = f"Analysis output read error: {exc}"
+        else:
+            err_detail = (err_txt or out_txt or f"Process exited with code {rc}").strip()
+            analysis_error = f"Analysis failed: {err_detail[-400:]}"
 
     return render_template(
         "index.html",
@@ -280,18 +403,27 @@ def benchmark():
     analysis_error = None
 
     cmd = [sys.executable, eval_script, "--engine", requested_engine, "--quiet"]
-    proc = subprocess.run(cmd, cwd=current_dir, env=_subprocess_env(), capture_output=True, text=True, timeout=175)
-
-    if proc.returncode != 0 and requested_engine == "yolo26":
-        cmd_cv = [sys.executable, eval_script, "--engine", "cv", "--quiet"]
-        proc = subprocess.run(cmd_cv, cwd=current_dir, env=_subprocess_env(), capture_output=True, text=True, timeout=175)
+    cmd_cv = [sys.executable, eval_script, "--engine", "cv", "--quiet"]
+    is_cloud = _is_render_cloud()
+    rc, out_txt, err_txt, fallback_note = _run_subprocess_with_fallback(
+        cmd_primary=cmd,
+        cmd_fallback=cmd_cv,
+        primary_timeout=65 if is_cloud else 170,
+        fallback_timeout=95 if is_cloud else 120,
+        requested_engine=requested_engine,
+    )
 
     summary = None
-    if proc.returncode == 0 and os.path.exists(summary_path):
-        with open(summary_path, "r", encoding="utf-8") as f:
-            summary = json.load(f)
+    if rc == 0 and os.path.exists(summary_path):
+        try:
+            with open(summary_path, "r", encoding="utf-8") as f:
+                summary = json.load(f)
+            if fallback_note:
+                summary["notice"] = fallback_note
+        except Exception as exc:
+            analysis_error = f"Benchmark output read error: {exc}"
     else:
-        err_detail = (proc.stderr or proc.stdout or f"Process exited with code {proc.returncode}").strip()
+        err_detail = (err_txt or out_txt or f"Process exited with code {rc}").strip()
         analysis_error = f"Benchmark failed: {err_detail[-400:]}"
 
     return render_template(
@@ -313,8 +445,11 @@ def search_patient():
     if query_id:
         json_path = os.path.join(OUTPUT_DIR, f"{query_id}_clinical_report.json")
         if os.path.exists(json_path):
-            with open(json_path, "r", encoding="utf-8") as f:
-                report = json.load(f)
+            try:
+                with open(json_path, "r", encoding="utf-8") as f:
+                    report = json.load(f)
+            except Exception as exc:
+                search_error = f"Saved scan report for '{query_id}' could not be read: {exc}"
         else:
             search_error = f"No saved scan found for Patient ID '{query_id}'."
     return render_template(
@@ -362,8 +497,12 @@ def api_live_scan_frame():
     except Exception as exc:
         return jsonify({"error": f"Frame decode failed: {exc}"}), 400
 
-    result = _analyze_live_frame_bgr(frame_bgr, payload.get("engine", "auto"))
-    return jsonify(result)
+    try:
+        result = _analyze_live_frame_bgr(frame_bgr, payload.get("engine", "auto"))
+        return jsonify(result)
+    except Exception as exc:
+        traceback.print_exc()
+        return jsonify({"error": f"Live scan inference failed: {exc}"}), 500
 
 
 @app.route("/api/server_camera_frame", methods=["POST"])
@@ -386,11 +525,15 @@ def api_server_camera_frame():
         if not ok or frame_bgr is None:
             return jsonify({"error": "Failed to read frame from USB/system camera."}), 500
 
-    result = _analyze_live_frame_bgr(frame_bgr, engine)
-    ok_jpg, buf = cv2.imencode(".jpg", frame_bgr, [int(cv2.IMWRITE_JPEG_QUALITY), 85])
-    if ok_jpg:
-        result["frame_image"] = "data:image/jpeg;base64," + base64.b64encode(buf.tobytes()).decode("ascii")
-    return jsonify(result)
+    try:
+        result = _analyze_live_frame_bgr(frame_bgr, engine)
+        ok_jpg, buf = cv2.imencode(".jpg", frame_bgr, [int(cv2.IMWRITE_JPEG_QUALITY), 85])
+        if ok_jpg:
+            result["frame_image"] = "data:image/jpeg;base64," + base64.b64encode(buf.tobytes()).decode("ascii")
+        return jsonify(result)
+    except Exception as exc:
+        traceback.print_exc()
+        return jsonify({"error": f"Server camera inference failed: {exc}"}), 500
 
 
 @app.route("/api/server_camera_stop", methods=["POST"])
@@ -407,6 +550,37 @@ def serve_output(filename):
 @app.route("/data/<path:filename>")
 def serve_data(filename):
     return send_from_directory(DATA_DIR, filename)
+
+
+@app.errorhandler(413)
+def handle_file_too_large(_exc):
+    if request.path.startswith("/api/"):
+        return jsonify({"error": "Uploaded payload exceeds the 50 MB server limit."}), 413
+    return render_template(
+        "index.html",
+        report=None,
+        benchmark=None,
+        analysis_error="Uploaded file exceeds the 50 MB cloud limit. Please upload a smaller tile or PNG/TIFF crop.",
+        selected_sample="",
+        selected_engine=_resolve_engine_fast("auto"),
+        cache_bust=int(time.time()),
+    ), 413
+
+
+@app.errorhandler(Exception)
+def handle_unexpected_error(exc):
+    traceback.print_exc()
+    if request.path.startswith("/api/"):
+        return jsonify({"error": f"{type(exc).__name__}: {exc}"}), 500
+    return render_template(
+        "index.html",
+        report=None,
+        benchmark=None,
+        analysis_error=f"Unexpected server error ({type(exc).__name__}): {exc}",
+        selected_sample="",
+        selected_engine=_resolve_engine_fast("auto"),
+        cache_bust=int(time.time()),
+    ), 500
 
 
 if __name__ == "__main__":
