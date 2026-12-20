@@ -26,9 +26,6 @@ if src_dir not in sys.path:
 
 from data_loader import DISHDataLoader
 from preprocessing import ImagePreprocessor
-from cell_segmentation import CellSegmenter
-from signal_detector import SignalDetector
-from yolo26_engine import YOLO26CellSegmenter, YOLO26SignalDetector, HAS_ULTRALYTICS
 from ratio_analyzer import RatioAnalyzer
 from metrics import EvaluationMetrics
 from visualizer import DISHVisualizer
@@ -67,9 +64,12 @@ def run_benchmark(
 
     preprocessor = ImagePreprocessor()
     if active_engine == "yolo26":
+        from yolo26_engine import YOLO26CellSegmenter, YOLO26SignalDetector
         segmenter = YOLO26CellSegmenter(os.path.join(current_dir, "models", "yolo26_cell_seg.pt"))
         detector = YOLO26SignalDetector(os.path.join(current_dir, "models", "yolo26_signal_det.pt"))
     else:
+        from cell_segmentation import CellSegmenter
+        from signal_detector import SignalDetector
         segmenter = CellSegmenter()
         detector = SignalDetector()
 
@@ -266,5 +266,6 @@ if __name__ == "__main__":
     import argparse
     parser = argparse.ArgumentParser(description="Benchmark HER2 DISH Pipeline")
     parser.add_argument("--engine", type=str, default="auto", choices=["auto", "yolo26", "cv"])
+    parser.add_argument("--quiet", action="store_true")
     args = parser.parse_args()
-    run_benchmark(engine=args.engine)
+    run_benchmark(engine=args.engine, verbose=not args.quiet)

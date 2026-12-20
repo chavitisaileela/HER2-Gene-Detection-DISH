@@ -12,14 +12,21 @@ upgraded from YOLOv11 to Ultralytics YOLO26:
 """
 
 import os
+import gc
 from typing import List, Dict, Any, Optional, Tuple
 import cv2
 import numpy as np
 
+os.environ.setdefault("OMP_NUM_THREADS", "1")
+os.environ.setdefault("MKL_NUM_THREADS", "1")
+
 try:
+    import torch
+    torch.set_num_threads(1)
     from ultralytics import YOLO
     HAS_ULTRALYTICS = True
 except ImportError:
+    torch = None
     HAS_ULTRALYTICS = False
 
 
@@ -28,6 +35,10 @@ _MODEL_CACHE: Dict[str, Any] = {}
 
 def _get_cached_model(weights_path: str):
     if weights_path not in _MODEL_CACHE:
+        # Keep only 1 YOLO26 model resident in RAM at a time to stay well under 512 MB cloud limits
+        if _MODEL_CACHE:
+            _MODEL_CACHE.clear()
+            gc.collect()
         _MODEL_CACHE[weights_path] = YOLO(weights_path)
     return _MODEL_CACHE[weights_path]
 
@@ -72,16 +83,41 @@ class YOLO26CellSegmenter:
         h, w = img_bgr.shape[:2]
         infer_img = preprocessed["flatfield"] if preprocessed is not None else img_bgr
 
-        results = self.model.predict(
-            source=infer_img,
-            imgsz=self.imgsz,
-            conf=self.conf_thresh,
-            max_det=300,
-            verbose=False,
-        )
+        # Pre-resize large slides to imgsz so Ultralytics does not allocate full-res mask buffers
+        if w > self.imgsz or h > self.imgsz:
+            infer_input = cv2.resize(infer_img, (self.imgsz, self.imgsz), interpolation=cv2.INTER_AREA)
+            scale_x = float(w) / float(self.imgsz)
+            scale_y = float(h) / float(self.imgsz)
+        else:
+            infer_input = infer_img
+            scale_x = 1.0
+            scale_y = 1.0
+
+        ctx = torch.inference_mode() if torch is not None else None
+        if ctx is not None:
+            with ctx:
+                results = self.model.predict(
+                    source=infer_input,
+                    imgsz=self.imgsz,
+                    conf=self.conf_thresh,
+                    max_det=120,
+                    retina_masks=False,
+                    verbose=False,
+                )
+        else:
+            results = self.model.predict(
+                source=infer_input,
+                imgsz=self.imgsz,
+                conf=self.conf_thresh,
+                max_det=120,
+                retina_masks=False,
+                verbose=False,
+            )
 
         res = results[0]
         if res.masks is None or res.boxes is None or len(res.boxes) == 0:
+            del results, res
+            gc.collect()
             return []
 
         candidate_cells = []
@@ -92,7 +128,10 @@ class YOLO26CellSegmenter:
             if poly is None or len(poly) < 5:
                 continue
 
-            cnt = np.round(poly).astype(np.int32).reshape(-1, 1, 2)
+            poly_scaled = poly.copy()
+            poly_scaled[:, 0] *= scale_x
+            poly_scaled[:, 1] *= scale_y
+            cnt = np.round(poly_scaled).astype(np.int32).reshape(-1, 1, 2)
             cnt[:, 0, 0] = np.clip(cnt[:, 0, 0], 0, w - 1)
             cnt[:, 0, 1] = np.clip(cnt[:, 0, 1], 0, h - 1)
 
@@ -172,6 +211,8 @@ class YOLO26CellSegmenter:
         for idx, cell in enumerate(selected_cells, 1):
             cell["cell_id"] = idx
 
+        del results, res
+        gc.collect()
         return selected_cells
 
 
@@ -237,65 +278,77 @@ class YOLO26SignalDetector:
             crops.append(infer_img[y0:y1, x0:x1])
             crop_offsets.append((x0, y0))
 
-        results = self.model.predict(
-            source=crops,
-            imgsz=self.imgsz,
-            conf=self.conf_thresh,
-            max_det=40,
-            verbose=False,
-        )
-
-        for cell, res, (x0, y0) in zip(cells, results, crop_offsets):
-            x, y, bw, bh = cell["bbox"]
-            mask_tol = cv2.dilate(cell["mask"], np.ones((3, 3), dtype=np.uint8), iterations=1)
-
-            her2_local = []
-            cep17_local = []
-
-            if res.boxes is not None and len(res.boxes) > 0:
-                xyxy = res.boxes.xyxy.cpu().numpy()
-                clss = res.boxes.cls.cpu().numpy().astype(int)
-                confs = res.boxes.conf.cpu().numpy()
-
-                for box, cls_id, conf in zip(xyxy, clss, confs):
-                    bx1, by1, bx2, by2 = box
-                    cx_crop = 0.5 * (bx1 + bx2)
-                    cy_crop = 0.5 * (by1 + by2)
-                    radius = int(np.clip(round(0.25 * ((bx2 - bx1) + (by2 - by1))), 2, 6))
-
-                    gx = int(round(x0 + cx_crop))
-                    gy = int(round(y0 + cy_crop))
-                    lx = gx - x
-                    ly = gy - y
-
-                    if not (0 <= lx < bw and 0 <= ly < bh):
-                        continue
-                    if mask_tol[ly, lx] == 0:
-                        continue
-
-                    sig_item = {
-                        "global_pos": (gx, gy),
-                        "local_pos": (lx, ly),
-                        "radius": radius,
-                        "confidence": round(float(conf), 3),
-                    }
-
-                    if cls_id == 0:
-                        her2_local.append(sig_item)
-                    elif cls_id == 1:
-                        cep17_local.append(sig_item)
-
-            her2_local = self._dedup_signals(her2_local, min_sep=4.0)
-            cep17_local = self._dedup_signals(cep17_local, min_sep=4.5)
-
-            cell["her2_signals"] = her2_local
-            cell["cep17_signals"] = cep17_local
-            cell["her2_count"] = len(her2_local)
-            cell["cep17_count"] = len(cep17_local)
-            cell["cell_ratio"] = (
-                round(len(her2_local) / len(cep17_local), 2)
-                if len(cep17_local) > 0
-                else None
+        with (torch.inference_mode() if torch is not None else _nullcontext()):
+            results = self.model.predict(
+                source=crops,
+                imgsz=self.imgsz,
+                conf=self.conf_thresh,
+                batch=4,
+                max_det=40,
+                stream=True,
+                verbose=False,
             )
 
+            for cell, res, (x0, y0) in zip(cells, results, crop_offsets):
+                x, y, bw, bh = cell["bbox"]
+                mask_tol = cv2.dilate(cell["mask"], np.ones((3, 3), dtype=np.uint8), iterations=1)
+
+                her2_local = []
+                cep17_local = []
+
+                if res.boxes is not None and len(res.boxes) > 0:
+                    xyxy = res.boxes.xyxy.cpu().numpy()
+                    clss = res.boxes.cls.cpu().numpy().astype(int)
+                    confs = res.boxes.conf.cpu().numpy()
+
+                    for box, cls_id, conf in zip(xyxy, clss, confs):
+                        bx1, by1, bx2, by2 = box
+                        cx_crop = 0.5 * (bx1 + bx2)
+                        cy_crop = 0.5 * (by1 + by2)
+                        radius = int(np.clip(round(0.25 * ((bx2 - bx1) + (by2 - by1))), 2, 6))
+
+                        gx = int(round(x0 + cx_crop))
+                        gy = int(round(y0 + cy_crop))
+                        lx = gx - x
+                        ly = gy - y
+
+                        if not (0 <= lx < bw and 0 <= ly < bh):
+                            continue
+                        if mask_tol[ly, lx] == 0:
+                            continue
+
+                        sig_item = {
+                            "global_pos": (gx, gy),
+                            "local_pos": (lx, ly),
+                            "radius": radius,
+                            "confidence": round(float(conf), 3),
+                        }
+
+                        if cls_id == 0:
+                            her2_local.append(sig_item)
+                        elif cls_id == 1:
+                            cep17_local.append(sig_item)
+
+                her2_local = self._dedup_signals(her2_local, min_sep=4.0)
+                cep17_local = self._dedup_signals(cep17_local, min_sep=4.5)
+
+                cell["her2_signals"] = her2_local
+                cell["cep17_signals"] = cep17_local
+                cell["her2_count"] = len(her2_local)
+                cell["cep17_count"] = len(cep17_local)
+                cell["cell_ratio"] = (
+                    round(len(her2_local) / len(cep17_local), 2)
+                    if len(cep17_local) > 0
+                    else None
+                )
+
+        del crops
+        gc.collect()
         return cells
+
+
+class _nullcontext:
+    def __enter__(self):
+        return None
+    def __exit__(self, *args):
+        return False

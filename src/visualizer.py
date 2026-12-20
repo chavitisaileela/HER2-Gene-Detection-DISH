@@ -11,9 +11,6 @@ Recreates and extends visualizations from Micaraseth et al. (Intelligence-Based 
 from typing import List, Dict, Any, Optional
 import cv2
 import numpy as np
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
 
 
 class DISHVisualizer:
@@ -361,7 +358,11 @@ class DISHVisualizer:
           3. Copy-Number Distribution Histogram
           4. YOLO26 / Detector Confidence Distribution across Nuclei & Signals
         """
-        fig, axes = plt.subplots(2, 2, figsize=(13, 9), dpi=140)
+        import matplotlib
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
+
+        fig, axes = plt.subplots(2, 2, figsize=(10.5, 7.2), dpi=110)
         fig.patch.set_facecolor("#ffffff")
         pid = report.get("patient_id", "slide")
         fig.suptitle(

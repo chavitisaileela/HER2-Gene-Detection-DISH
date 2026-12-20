@@ -8,7 +8,7 @@ Implements the image enhancement recommendations from Micaraseth et al. (2026), 
   without distorting chromogen hue.
 """
 
-from typing import Tuple, Dict
+from typing import Tuple, Dict, Any
 import cv2
 import numpy as np
 
@@ -90,29 +90,22 @@ class ImagePreprocessor:
         od = -np.log10(norm)
         return od
 
-    def preprocess(self, img_bgr: np.ndarray) -> Dict[str, np.ndarray]:
+    def preprocess(
+        self,
+        img_bgr: np.ndarray,
+        compute_enhanced: bool = True,
+        compute_od: bool = True,
+    ) -> Dict[str, Any]:
         """
-        Runs the complete preprocessing pipeline and returns intermediate maps.
-
-        Returns:
-            Dict with:
-                - 'raw': Original BGR image
-                - 'flatfield': Illumination-corrected BGR image
-                - 'enhanced': Flat-field + LAB-CLAHE enhanced BGR image
-                - 'od': Optical Density map (H, W, 3) float32
+        Runs only the requested preprocessing stages to minimize peak memory.
         """
-        work = img_bgr.copy()
         if self.enable_flatfield:
-            flatfield = self.correct_illumination(work)
+            flatfield = self.correct_illumination(img_bgr)
         else:
-            flatfield = work
+            flatfield = img_bgr
 
-        if self.enable_clahe:
-            enhanced = self.apply_lab_clahe(flatfield)
-        else:
-            enhanced = flatfield
-
-        od = self.compute_optical_density(flatfield)
+        enhanced = self.apply_lab_clahe(flatfield) if (compute_enhanced and self.enable_clahe) else flatfield
+        od = self.compute_optical_density(flatfield) if compute_od else None
 
         return {
             "raw": img_bgr,

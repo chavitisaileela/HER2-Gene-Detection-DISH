@@ -17,7 +17,6 @@ import json
 import os
 from typing import Dict, Any, List, Optional, Tuple
 import numpy as np
-from scipy.optimize import linear_sum_assignment
 
 
 class EvaluationMetrics:
@@ -110,6 +109,7 @@ class EvaluationMetrics:
         if not gt_pts or not pred_pts:
             return [], list(range(len(gt_pts))), list(range(len(pred_pts)))
 
+        from scipy.optimize import linear_sum_assignment
         cost = np.zeros((len(gt_pts), len(pred_pts)), dtype=np.float32)
         for i, (gx, gy) in enumerate(gt_pts):
             for j, (px, py) in enumerate(pred_pts):
@@ -152,6 +152,7 @@ class EvaluationMetrics:
         ious = []
 
         if n_gt_cells > 0 and n_pred_cells > 0:
+            from scipy.optimize import linear_sum_assignment
             dist_mat = np.zeros((n_gt_cells, n_pred_cells), dtype=np.float32)
             for i, gc in enumerate(gt_cells):
                 gx, gy = gc["center"]

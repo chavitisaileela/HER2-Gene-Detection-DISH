@@ -277,6 +277,12 @@
                 </form>
             </div>
 
+            {% if analysis_error %}
+            <div style="background:#fef2f2; border-left:4px solid #dc2626; color:#991b1b; padding:14px 16px; border-radius:6px; margin-bottom:20px; font-size:13.5px;">
+                <strong>Analysis Notice:</strong> {{ analysis_error }}
+            </div>
+            {% endif %}
+
             {% if not report and not benchmark %}
             <div style="background:#f8fafc; border:1px dashed #cbd5e1; border-radius:8px; padding:24px; text-align:center; color:#475569; font-size:14px;">
                 Upload a DISH slide or select a sample above and click <strong>Run Analysis</strong> to generate real quantitative detections, cancer classification, and analytical graphs for that slide.
