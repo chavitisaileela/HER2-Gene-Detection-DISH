@@ -160,6 +160,10 @@ def run_pipeline(
     cv2.imwrite(fig7_path, figure7_img)
     log(f"    - Saved Figure 7 Stages   : {fig7_path}")
 
+    graphs_path = os.path.join(output_dir, f"{patient_id}_analysis_graphs.png")
+    DISHVisualizer.create_slide_analysis_graphs(cells, report, graphs_path)
+    log(f"    - Saved Analysis Graphs   : {graphs_path}")
+
     if report["evaluation_metrics"].get("has_ground_truth"):
         cm = report["evaluation_metrics"]["signal_detection"]["confusion_matrix"]
         cm_img = DISHVisualizer.create_confusion_matrix_image(cm, title=f"Confusion Matrix ({active_engine.upper()}) - {patient_id}")

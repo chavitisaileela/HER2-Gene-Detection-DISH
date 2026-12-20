@@ -59,22 +59,30 @@
         .main-content { padding: 24px 28px; }
         .policy-banner {
             background: #eef6ff; border-left: 4px solid var(--primary); color: #1e3a8a;
-            padding: 12px 16px; border-radius: 6px; font-size: 13.5px; margin-bottom: 20px;
+            padding: 12px 16px; border-radius: 6px; font-size: 13.5px; margin-bottom: 16px;
             display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
         }
+        .error-banner {
+            display: none;
+            background: #fef2f2; border-left: 4px solid #dc2626; color: #991b1b;
+            padding: 12px 16px; border-radius: 6px; font-size: 13px; margin-bottom: 16px;
+            line-height: 1.5;
+        }
+        .error-banner.show { display: block; }
 
         .controls-bar {
-            display: flex; gap: 12px; align-items: center; flex-wrap: wrap;
+            display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
             background: #fafafa; border: 1px solid var(--border); border-radius: 8px; padding: 14px 18px; margin-bottom: 20px;
         }
-        select { padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 5px; font-size: 13.5px; background: #fff; }
-        .btn { border: none; padding: 10px 18px; border-radius: 5px; font-weight: 600; font-size: 13.5px; cursor: pointer; transition: 0.15s; }
+        select { padding: 9px 11px; border: 1px solid #cbd5e1; border-radius: 5px; font-size: 13px; background: #fff; }
+        .btn { border: none; padding: 10px 16px; border-radius: 5px; font-weight: 600; font-size: 13.5px; cursor: pointer; transition: 0.15s; }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
         .btn-start { background: #0f766e; color: #fff; }
-        .btn-start:hover { background: #115e59; }
+        .btn-start:hover:not(:disabled) { background: #115e59; }
         .btn-stop { background: #dc2626; color: #fff; }
-        .btn-stop:hover { background: #b91c1c; }
+        .btn-stop:hover:not(:disabled) { background: #b91c1c; }
         .btn-freeze { background: #1976d2; color: #fff; }
-        .btn-freeze:hover { background: #115293; }
+        .btn-freeze:hover:not(:disabled) { background: #115293; }
 
         .scanner-layout { display: grid; grid-template-columns: 1.45fr 1fr; gap: 22px; align-items: start; }
         @media (max-width: 960px) { .scanner-layout { grid-template-columns: 1fr; } }
@@ -83,24 +91,26 @@
             position: relative; background: #0b1120; border-radius: 10px; overflow: hidden;
             border: 2px solid #1e293b; min-height: 440px; display: flex; align-items: center; justify-content: center;
         }
-        #liveVideo { width: 100%; height: auto; display: block; }
-        #overlayCanvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+        .video-stage {
+            position: relative; width: 100%; display: flex; align-items: center; justify-content: center;
+        }
+        #liveVideo, #serverVideoImg { width: 100%; height: auto; display: block; }
+        #serverVideoImg { display: none; }
+        #overlayCanvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
         .viewport-placeholder {
-            position: absolute; color: #cbd5e1; text-align: center; padding: 30px; font-size: 14px; max-width: 420px;
+            position: absolute; color: #cbd5e1; text-align: center; padding: 30px; font-size: 14px; max-width: 440px; line-height: 1.5;
         }
         .live-badge {
-            position: absolute; top: 12px; left: 12px; background: rgba(15, 23, 42, 0.85); color: #fff;
+            position: absolute; top: 12px; left: 12px; z-index: 4; background: rgba(15, 23, 42, 0.85); color: #fff;
             padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; display: flex; align-items: center; gap: 7px;
         }
         .live-dot { width: 9px; height: 9px; border-radius: 50%; background: #94a3b8; }
         .live-dot.active { background: #22c55e; box-shadow: 0 0 8px #22c55e; }
 
         .hud-panel { display: flex; flex-direction: column; gap: 14px; }
-        .cancer-box {
-            padding: 16px; border-radius: 8px; border: 1px solid var(--border); background: #f8fafc;
-        }
+        .cancer-box { padding: 16px; border-radius: 8px; border: 1px solid var(--border); background: #f8fafc; }
         .cancer-label { font-size: 11.5px; font-weight: 700; text-transform: uppercase; color: #64748b; }
-        .cancer-value { font-size: 17px; font-weight: 700; color: #0f172a; margin-top: 5px; }
+        .cancer-value { font-size: 16.5px; font-weight: 700; color: #0f172a; margin-top: 5px; }
         .status-pill { display: inline-block; padding: 4px 12px; border-radius: 14px; font-size: 12px; font-weight: 700; margin-top: 8px; }
         .pill-pos { background: #fee2e2; color: #b91c1c; }
         .pill-neg { background: #dcfce7; color: #166534; }
@@ -108,9 +118,13 @@
         .pill-idle { background: #e2e8f0; color: #475569; }
 
         .hud-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
-        .hud-card { background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 13px; text-align: center; }
+        .hud-card { background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 12px; text-align: center; }
         .hud-card .t { font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase; }
         .hud-card .v { font-size: 22px; font-weight: 700; color: #1d4ed8; margin-top: 4px; }
+
+        .trend-card { background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 12px; }
+        .trend-card .t { font-size: 11.5px; font-weight: 700; color: #475569; text-transform: uppercase; margin-bottom: 6px; }
+        #liveTrendCanvas { width: 100%; height: 120px; display: block; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 5px; }
 
         .legend { display: flex; gap: 16px; font-size: 12.5px; margin-top: 12px; flex-wrap: wrap; }
         .legend-item { display: flex; align-items: center; gap: 6px; }
@@ -154,7 +168,7 @@
         </header>
 
         <nav class="nav-tabs no-print">
-            <a href="/" class="nav-tab">Page 1: Slide Analysis &amp; Model Comparison</a>
+            <a href="/" class="nav-tab">Page 1: Slide Analysis &amp; Real Graphs</a>
             <a href="/live-scan" class="nav-tab active">Page 2: Real-Time Doctor Live Scanner</a>
         </nav>
 
@@ -164,10 +178,16 @@
                 <span>Active Model: <strong>{{ active_engine.upper() }}</strong></span>
             </div>
 
+            <div id="cameraErrorBanner" class="error-banner"></div>
+
             <div class="controls-bar no-print">
-                <label for="cameraSelect" style="font-size:12px; font-weight:700; color:#334155;">Microscope / Camera:</label>
-                <select id="cameraSelect"></select>
-                <select id="liveEngineSelect">
+                <select id="cameraSourceMode" title="Camera Transport">
+                    <option value="auto" selected>Auto (Browser Camera &rarr; USB OpenCV)</option>
+                    <option value="webrtc">Browser Camera (WebRTC)</option>
+                    <option value="server">Direct USB / System Camera (OpenCV)</option>
+                </select>
+                <select id="cameraSelect" title="Select Camera Device"></select>
+                <select id="liveEngineSelect" title="Select Detection Model">
                     <option value="yolo26" {% if active_engine == 'yolo26' %}selected{% endif %}>YOLO26 (yolo26n-seg + yolo26n)</option>
                     <option value="cv" {% if active_engine == 'cv' %}selected{% endif %}>Adaptive CV Engine</option>
                 </select>
@@ -180,15 +200,18 @@
             <div class="scanner-layout">
                 <div>
                     <div class="viewport-box">
-                        <video id="liveVideo" autoplay playsinline muted></video>
-                        <canvas id="overlayCanvas"></canvas>
+                        <div class="video-stage">
+                            <video id="liveVideo" autoplay playsinline muted></video>
+                            <img id="serverVideoImg" alt="USB Microscope Live Stream">
+                            <canvas id="overlayCanvas"></canvas>
+                        </div>
                         <div class="live-badge">
                             <span class="live-dot" id="liveDot"></span>
                             <span id="liveStateText">CAMERA STANDBY</span>
                         </div>
                         <div class="viewport-placeholder" id="placeholderMsg">
                             <strong>Doctor Microscope Camera Ready</strong><br><br>
-                            Connect your brightfield microscope camera or system webcam and click <strong>Start Live Scan</strong> to detect breast tumor nuclei (squares) and HER2 / CEP17 signals (circles + squares) in real time.
+                            Connect your brightfield microscope camera or laptop webcam and click <strong>Start Live Scan</strong> to detect breast tumor nuclei (green squares) and HER2 / CEP17 signals (circles + squares) in real time.
                         </div>
                     </div>
                     <div class="legend">
@@ -234,6 +257,11 @@
                             <div class="v" id="valGroup" style="font-size:16px; margin-top:9px;">--</div>
                         </div>
                     </div>
+
+                    <div class="trend-card">
+                        <div class="t">Live Scan Signal Telemetry (Real Frame Counts)</div>
+                        <canvas id="liveTrendCanvas" width="420" height="120"></canvas>
+                    </div>
                 </div>
             </div>
         </div>
@@ -242,7 +270,6 @@
     <canvas id="captureCanvas" style="display:none;"></canvas>
 
     <script>
-        // Menu dropdown logic
         (function () {
             const btn = document.getElementById("dotsMenuBtn");
             const menu = document.getElementById("actionDropdown");
@@ -251,89 +278,173 @@
                 btn.addEventListener("click", (e) => { e.stopPropagation(); menu.classList.toggle("open"); });
                 document.addEventListener("click", (e) => { if (!wrapper.contains(e.target)) menu.classList.remove("open"); });
             }
+            if (!window.isSecureContext && location.hostname !== "127.0.0.1" && location.hostname !== "localhost") {
+                const targetUrl = `${location.protocol}//127.0.0.1:${location.port || 5000}/live-scan`;
+                showCameraBanner(
+                    `Browser security blocks WebRTC cameras on <strong>${location.hostname}</strong>. ` +
+                    `Open <a href="${targetUrl}" style="color:#991b1b;font-weight:700;">${targetUrl}</a> or keep <strong>Auto</strong> mode to use the direct USB/OpenCV camera.`
+                );
+            }
         })();
 
         let mediaStream = null;
+        let activeTransport = "webrtc"; // "webrtc" or "server"
         let scanning = false;
         let paused = false;
         let inFlight = false;
         let timerHandle = null;
+        let liveHistory = [];
+
+        function showCameraBanner(htmlMsg) {
+            const b = document.getElementById("cameraErrorBanner");
+            b.innerHTML = htmlMsg;
+            b.classList.add("show");
+        }
+
+        function clearCameraBanner() {
+            const b = document.getElementById("cameraErrorBanner");
+            b.innerHTML = "";
+            b.classList.remove("show");
+        }
 
         async function populateCameras() {
             const select = document.getElementById("cameraSelect");
-            if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
-            try {
-                const devices = await navigator.mediaDevices.enumerateDevices();
-                const cams = devices.filter(d => d.kind === "videoinput");
-                select.innerHTML = "";
-                if (cams.length === 0) {
-                    const opt = document.createElement("option");
-                    opt.value = "";
-                    opt.textContent = "Default Camera";
-                    select.appendChild(opt);
-                } else {
+            select.innerHTML = "";
+            if (navigator.mediaDevices && navigator.mediaDevices.enumerateDevices) {
+                try {
+                    const devices = await navigator.mediaDevices.enumerateDevices();
+                    const cams = devices.filter(d => d.kind === "videoinput");
                     cams.forEach((cam, idx) => {
                         const opt = document.createElement("option");
                         opt.value = cam.deviceId;
-                        opt.textContent = cam.label || `Microscope / Camera ${idx + 1}`;
+                        opt.dataset.index = String(idx);
+                        opt.textContent = cam.label || `Camera ${idx + 1}`;
                         select.appendChild(opt);
                     });
-                }
-            } catch (e) {
-                console.warn("Camera enumeration unavailable:", e);
+                } catch (e) {}
+            }
+            if (select.options.length === 0) {
+                const opt = document.createElement("option");
+                opt.value = "";
+                opt.dataset.index = "0";
+                opt.textContent = "Default Camera (Index 0)";
+                select.appendChild(opt);
             }
         }
         populateCameras();
 
-        async function startLiveScanner() {
+        async function openBrowserCamera(devId) {
             if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-                alert("Live camera API is unavailable in this browser context.");
-                return;
+                throw new Error("Browser WebRTC camera API unavailable on this URL/browser.");
             }
-            stopLiveScanner();
-            const devId = document.getElementById("cameraSelect").value;
-            const constraints = {
-                video: devId ? { deviceId: { exact: devId }, width: { ideal: 1280 }, height: { ideal: 720 } }
-                             : { facingMode: "environment", width: { ideal: 1280 }, height: { ideal: 720 } },
-                audio: false
-            };
+            const tries = [];
+            if (devId) {
+                tries.push({ video: { deviceId: { ideal: devId }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+            }
+            tries.push({ video: { width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+            tries.push({ video: true, audio: false });
 
+            let lastErr = null;
+            for (const c of tries) {
+                try {
+                    return await navigator.mediaDevices.getUserMedia(c);
+                } catch (err) {
+                    lastErr = err;
+                }
+            }
+            throw lastErr || new Error("Failed to open browser camera.");
+        }
+
+        async function startLiveScanner() {
+            clearCameraBanner();
+            await stopLiveScanner();
+
+            const mode = document.getElementById("cameraSourceMode").value;
+            const camSelect = document.getElementById("cameraSelect");
+            const devId = camSelect.value;
+            const selectedIndex = camSelect.selectedIndex >= 0 ? camSelect.selectedIndex : 0;
+
+            if (mode === "webrtc" || mode === "auto") {
+                try {
+                    mediaStream = await openBrowserCamera(devId);
+                    activeTransport = "webrtc";
+                    const video = document.getElementById("liveVideo");
+                    const srvImg = document.getElementById("serverVideoImg");
+                    srvImg.style.display = "none";
+                    video.style.display = "block";
+                    video.srcObject = mediaStream;
+                    await video.play();
+                    await populateCameras();
+
+                    activateScanUI("LIVE SCANNING (WEBRTC)");
+                    return;
+                } catch (err) {
+                    if (mode === "webrtc") {
+                        showCameraBanner(`<strong>Browser Camera Error:</strong> ${err.message}. Try switching Camera Transport to <strong>Auto</strong> or <strong>Direct USB / System Camera (OpenCV)</strong>.`);
+                        return;
+                    }
+                    // Auto fallback to direct OpenCV USB/System camera
+                }
+            }
+
+            // Direct USB / System OpenCV Camera mode
             try {
-                mediaStream = await navigator.mediaDevices.getUserMedia(constraints);
+                const engine = document.getElementById("liveEngineSelect").value;
+                const probe = await fetch("/api/server_camera_frame", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ source_type: "live_camera", camera_index: selectedIndex, engine: engine })
+                });
+                const res = await probe.json();
+                if (!probe.ok) {
+                    throw new Error(res.error || "Unable to open hardware camera.");
+                }
+                activeTransport = "server";
                 const video = document.getElementById("liveVideo");
-                video.srcObject = mediaStream;
-                await video.play();
-                await populateCameras();
+                const srvImg = document.getElementById("serverVideoImg");
+                video.style.display = "none";
+                srvImg.style.display = "block";
+                if (res.frame_image) srvImg.src = res.frame_image;
 
-                document.getElementById("placeholderMsg").style.display = "none";
-                document.getElementById("liveDot").classList.add("active");
-                document.getElementById("liveStateText").textContent = "LIVE SCANNING";
-                document.getElementById("startBtn").disabled = true;
-                document.getElementById("pauseBtn").disabled = false;
-                document.getElementById("stopBtn").disabled = false;
-
-                scanning = true;
-                paused = false;
-                scheduleNextFrame();
+                activateScanUI("LIVE SCANNING (USB / OPENCV)");
+                drawLiveOverlay(res);
+                updateLiveHud(res);
             } catch (err) {
-                alert("Could not access microscope/webcam stream: " + err.message);
+                showCameraBanner(
+                    `<strong>Live Camera Not Accessible:</strong> ${err.message}<br>` +
+                    `Please verify that a webcam or microscope camera is connected, not locked by another app (Zoom/Teams/Camera app), and camera permissions are enabled in Windows Settings.`
+                );
             }
+        }
+
+        function activateScanUI(badgeLabel) {
+            liveHistory = [];
+            drawLiveTrend();
+            document.getElementById("placeholderMsg").style.display = "none";
+            document.getElementById("liveDot").classList.add("active");
+            document.getElementById("liveStateText").textContent = badgeLabel;
+            document.getElementById("startBtn").disabled = true;
+            document.getElementById("pauseBtn").disabled = false;
+            document.getElementById("stopBtn").disabled = false;
+            scanning = true;
+            paused = false;
+            scheduleNextFrame();
         }
 
         function togglePause() {
             paused = !paused;
             const btn = document.getElementById("pauseBtn");
             btn.textContent = paused ? "Resume Scan" : "Freeze Frame";
-            document.getElementById("liveStateText").textContent = paused ? "FRAME FROZEN" : "LIVE SCANNING";
+            document.getElementById("liveStateText").textContent = paused ? "FRAME FROZEN" : (activeTransport === "server" ? "LIVE SCANNING (USB / OPENCV)" : "LIVE SCANNING (WEBRTC)");
             const video = document.getElementById("liveVideo");
-            if (paused) video.pause();
-            else {
-                video.play();
-                scheduleNextFrame();
+            if (activeTransport === "webrtc") {
+                if (paused) video.pause();
+                else video.play();
             }
+            if (!paused) scheduleNextFrame();
         }
 
-        function stopLiveScanner() {
+        async function stopLiveScanner() {
             scanning = false;
             paused = false;
             if (timerHandle) clearTimeout(timerHandle);
@@ -341,8 +452,16 @@
                 mediaStream.getTracks().forEach(t => t.stop());
                 mediaStream = null;
             }
+            if (activeTransport === "server") {
+                try { await fetch("/api/server_camera_stop", { method: "POST" }); } catch (e) {}
+            }
             const video = document.getElementById("liveVideo");
             video.srcObject = null;
+            video.style.display = "block";
+            const srvImg = document.getElementById("serverVideoImg");
+            srvImg.removeAttribute("src");
+            srvImg.style.display = "none";
+
             const canvas = document.getElementById("overlayCanvas");
             canvas.getContext("2d").clearRect(0, 0, canvas.width, canvas.height);
 
@@ -358,7 +477,7 @@
 
         function scheduleNextFrame() {
             if (!scanning || paused) return;
-            timerHandle = setTimeout(processCurrentFrame, 350);
+            timerHandle = setTimeout(processCurrentFrame, 320);
         }
 
         async function processCurrentFrame() {
@@ -366,32 +485,44 @@
                 scheduleNextFrame();
                 return;
             }
-            const video = document.getElementById("liveVideo");
-            if (!video.videoWidth || !video.videoHeight) {
-                scheduleNextFrame();
-                return;
-            }
-
-            inFlight = true;
-            const cap = document.getElementById("captureCanvas");
-            cap.width = video.videoWidth;
-            cap.height = video.videoHeight;
-            cap.getContext("2d").drawImage(video, 0, 0, cap.width, cap.height);
-            const dataUrl = cap.toDataURL("image/jpeg", 0.85);
             const engine = document.getElementById("liveEngineSelect").value;
+            inFlight = true;
 
             try {
-                const resp = await fetch("/api/live_scan_frame", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({
-                        source_type: "live_camera",
-                        engine: engine,
-                        frame: dataUrl
-                    })
-                });
-                const res = await resp.json();
-                if (resp.ok) {
+                let resp, res;
+                if (activeTransport === "server") {
+                    const camSelect = document.getElementById("cameraSelect");
+                    const selectedIndex = camSelect.selectedIndex >= 0 ? camSelect.selectedIndex : 0;
+                    resp = await fetch("/api/server_camera_frame", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ source_type: "live_camera", camera_index: selectedIndex, engine: engine })
+                    });
+                    res = await resp.json();
+                    if (resp.ok && res.frame_image) {
+                        document.getElementById("serverVideoImg").src = res.frame_image;
+                    }
+                } else {
+                    const video = document.getElementById("liveVideo");
+                    if (!video.videoWidth || !video.videoHeight) {
+                        inFlight = false;
+                        scheduleNextFrame();
+                        return;
+                    }
+                    const cap = document.getElementById("captureCanvas");
+                    cap.width = video.videoWidth;
+                    cap.height = video.videoHeight;
+                    cap.getContext("2d").drawImage(video, 0, 0, cap.width, cap.height);
+                    const dataUrl = cap.toDataURL("image/jpeg", 0.85);
+                    resp = await fetch("/api/live_scan_frame", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ source_type: "live_camera", engine: engine, frame: dataUrl })
+                    });
+                    res = await resp.json();
+                }
+
+                if (resp && resp.ok) {
                     drawLiveOverlay(res);
                     updateLiveHud(res);
                 }
@@ -412,7 +543,6 @@
 
             (res.detections || []).forEach(cell => {
                 const [x, y, w, h] = cell.bbox;
-                // Green square bounding box for nucleus
                 ctx.strokeStyle = "#00e676";
                 ctx.lineWidth = 2.5;
                 ctx.strokeRect(x, y, w, h);
@@ -425,7 +555,6 @@
                 ctx.fillStyle = "#ffffff";
                 ctx.fillText(tag, x + 4, Math.max(13, y - 4));
 
-                // Blue circle + square for HER2 (black) signals
                 cell.her2_signals.forEach(s => {
                     const [sx, sy] = s.pos;
                     const r = s.radius + 2;
@@ -437,7 +566,6 @@
                     ctx.strokeRect(sx - r - 2, sy - r - 2, (r + 2) * 2, (r + 2) * 2);
                 });
 
-                // Red circle + square for CEP17 (red) signals
                 cell.cep17_signals.forEach(s => {
                     const [sx, sy] = s.pos;
                     const r = s.radius + 2;
@@ -469,20 +597,87 @@
                 res.status === "NEGATIVE" ? "pill-neg" :
                 res.status === "EQUIVOCAL" ? "pill-eq" : "pill-idle"
             );
+
+            liveHistory.push({ her2: res.total_her2, cep17: res.total_cep17, cells: res.total_cells });
+            if (liveHistory.length > 30) liveHistory.shift();
+            drawLiveTrend();
         }
 
-        function downloadLiveSnapshot() {
-            const video = document.getElementById("liveVideo");
-            const overlay = document.getElementById("overlayCanvas");
-            if (!video.videoWidth) {
-                alert("Start the live camera scanner first to capture an annotated frame.");
+        function drawLiveTrend() {
+            const c = document.getElementById("liveTrendCanvas");
+            const ctx = c.getContext("2d");
+            const W = c.width, H = c.height;
+            ctx.clearRect(0, 0, W, H);
+            ctx.fillStyle = "#f8fafc";
+            ctx.fillRect(0, 0, W, H);
+
+            if (liveHistory.length === 0) {
+                ctx.fillStyle = "#94a3b8";
+                ctx.font = "12px sans-serif";
+                ctx.textAlign = "center";
+                ctx.fillText("Real-time counts plot appears while scanning", W / 2, H / 2);
                 return;
             }
+
+            const maxVal = Math.max(5, ...liveHistory.map(d => Math.max(d.her2, d.cep17, d.cells)));
+            const padL = 28, padR = 12, padT = 14, padB = 18;
+            const plotW = W - padL - padR, plotH = H - padT - padB;
+
+            ctx.strokeStyle = "#cbd5e1";
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(padL, padT); ctx.lineTo(padL, padT + plotH); ctx.lineTo(padL + plotW, padT + plotH);
+            ctx.stroke();
+
+            const plotSeries = (key, color) => {
+                ctx.strokeStyle = color;
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                liveHistory.forEach((pt, idx) => {
+                    const x = padL + (liveHistory.length === 1 ? plotW / 2 : (idx / (liveHistory.length - 1)) * plotW);
+                    const y = padT + plotH - (pt[key] / maxVal) * plotH;
+                    if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+                });
+                ctx.stroke();
+            };
+
+            plotSeries("her2", "#1e293b");
+            plotSeries("cep17", "#dc2626");
+            plotSeries("cells", "#16a34a");
+
+            ctx.font = "10px sans-serif";
+            ctx.textAlign = "left";
+            ctx.fillStyle = "#1e293b"; ctx.fillText("HER2", padL + 6, 11);
+            ctx.fillStyle = "#dc2626"; ctx.fillText("CEP17", padL + 46, 11);
+            ctx.fillStyle = "#16a34a"; ctx.fillText("Nuclei", padL + 90, 11);
+        }
+        drawLiveTrend();
+
+        function downloadLiveSnapshot() {
+            const overlay = document.getElementById("overlayCanvas");
             const out = document.createElement("canvas");
-            out.width = video.videoWidth;
-            out.height = video.videoHeight;
+            let srcEl = null;
+            if (activeTransport === "server") {
+                const srvImg = document.getElementById("serverVideoImg");
+                if (!srvImg.complete || !srvImg.naturalWidth) {
+                    alert("Start the live camera scanner first to capture an annotated frame.");
+                    return;
+                }
+                out.width = srvImg.naturalWidth;
+                out.height = srvImg.naturalHeight;
+                srcEl = srvImg;
+            } else {
+                const video = document.getElementById("liveVideo");
+                if (!video.videoWidth) {
+                    alert("Start the live camera scanner first to capture an annotated frame.");
+                    return;
+                }
+                out.width = video.videoWidth;
+                out.height = video.videoHeight;
+                srcEl = video;
+            }
             const ctx = out.getContext("2d");
-            ctx.drawImage(video, 0, 0, out.width, out.height);
+            ctx.drawImage(srcEl, 0, 0, out.width, out.height);
             ctx.drawImage(overlay, 0, 0, out.width, out.height);
             const a = document.createElement("a");
             a.href = out.toDataURL("image/png");

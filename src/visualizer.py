@@ -11,6 +11,9 @@ Recreates and extends visualizations from Micaraseth et al. (Intelligence-Based 
 from typing import List, Dict, Any, Optional
 import cv2
 import numpy as np
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
 
 
 class DISHVisualizer:
@@ -345,3 +348,136 @@ class DISHVisualizer:
         )
 
         return canvas
+
+    @staticmethod
+    def create_slide_analysis_graphs(
+        cells: List[Dict[str, Any]], report: Dict[str, Any], output_path: str
+    ) -> str:
+        """
+        Generates a real 4-panel Matplotlib analytical figure computed strictly
+        from the detected nuclei and signals of the current analyzed slide:
+          1. Per-Cell HER2 & CEP17 Signal Counts
+          2. Per-Cell HER2 vs. CEP17 ASCO/CAP Decision Space
+          3. Copy-Number Distribution Histogram
+          4. YOLO26 / Detector Confidence Distribution across Nuclei & Signals
+        """
+        fig, axes = plt.subplots(2, 2, figsize=(13, 9), dpi=140)
+        fig.patch.set_facecolor("#ffffff")
+        pid = report.get("patient_id", "slide")
+        fig.suptitle(
+            f"Quantitative DISH Analysis Graphs — Patient: {pid} ({report.get('status', '')} | Ratio: {report.get('her2_cep17_ratio', 0)})",
+            fontsize=13,
+            fontweight="bold",
+            color="#0f172a",
+            y=0.98,
+        )
+
+        if not cells:
+            for ax in axes.flat:
+                ax.text(0.5, 0.5, "No nuclei detected in slide", ha="center", va="center", fontsize=11, color="#64748b")
+                ax.set_axis_off()
+            plt.tight_layout(rect=[0, 0, 1, 0.95])
+            fig.savefig(output_path, bbox_inches="tight")
+            plt.close(fig)
+            return output_path
+
+        cell_ids = [c["cell_id"] for c in cells]
+        her2_counts = [c.get("her2_count", 0) for c in cells]
+        cep17_counts = [c.get("cep17_count", 0) for c in cells]
+        cell_confs = [float(c.get("confidence", 0.0)) for c in cells]
+        her2_confs = [float(s.get("confidence", 0.0)) for c in cells for s in c.get("her2_signals", [])]
+        cep17_confs = [float(s.get("confidence", 0.0)) for c in cells for s in c.get("cep17_signals", [])]
+
+        # Panel 1: Per-Cell HER2 vs CEP17 Counts
+        ax1 = axes[0, 0]
+        x_idx = np.arange(len(cell_ids))
+        width = 0.42
+        ax1.bar(x_idx - width / 2, her2_counts, width=width, color="#1e293b", label="HER2 (Black Signals)")
+        ax1.bar(x_idx + width / 2, cep17_counts, width=width, color="#dc2626", label="CEP17 (Red Signals)")
+        ax1.axhline(4.0, color="#2563eb", linestyle="--", linewidth=1.1, label="ASCO/CAP HER2 Cutoff (4.0)")
+        ax1.set_title("1. Per-Nucleus HER2 & CEP17 Signal Counts", fontsize=10.5, fontweight="bold")
+        ax1.set_xlabel("Nucleus ID (Ranked by Confidence)")
+        ax1.set_ylabel("Signal Count")
+        step = max(1, len(cell_ids) // 15)
+        ax1.set_xticks(x_idx[::step])
+        ax1.set_xticklabels([f"#{cid}" for cid in cell_ids[::step]], fontsize=8)
+        ax1.grid(axis="y", linestyle=":", alpha=0.5)
+        ax1.legend(fontsize=8, loc="upper right")
+
+        # Panel 2: ASCO/CAP Clinical Decision Space (CEP17 vs HER2 per cell)
+        ax2 = axes[0, 1]
+        # Jitter slightly to reveal overlapping integer counts cleanly
+        rng = np.random.default_rng(42)
+        jx = np.array(cep17_counts, dtype=float) + rng.uniform(-0.12, 0.12, size=len(cells))
+        jy = np.array(her2_counts, dtype=float) + rng.uniform(-0.12, 0.12, size=len(cells))
+        ax2.scatter(jx, jy, c="#2563eb", alpha=0.65, edgecolors="#0f172a", s=45, label="Individual Nuclei")
+        max_x = max(4.0, max(cep17_counts) + 1.0)
+        xs = np.linspace(0, max_x, 50)
+        ax2.plot(xs, 2.0 * xs, color="#dc2626", linestyle="--", linewidth=1.3, label="Ratio = 2.0 Boundary")
+        ax2.axhline(4.0, color="#0f766e", linestyle="-.", linewidth=1.2, label="Avg HER2 = 4.0 Cutoff")
+        ax2.scatter(
+            [report.get("avg_cep17_per_cell", 0)],
+            [report.get("avg_her2_per_cell", 0)],
+            color="#f59e0b",
+            edgecolors="#000",
+            marker="*",
+            s=220,
+            zorder=5,
+            label=f"Slide Mean ({report.get('avg_cep17_per_cell', 0):.2f}, {report.get('avg_her2_per_cell', 0):.2f})",
+        )
+        ax2.set_title("2. ASCO/CAP Amplification Decision Space", fontsize=10.5, fontweight="bold")
+        ax2.set_xlabel("CEP17 Signals / Nucleus")
+        ax2.set_ylabel("HER2 Signals / Nucleus")
+        ax2.set_xlim(left=0)
+        ax2.set_ylim(bottom=0)
+        ax2.grid(True, linestyle=":", alpha=0.5)
+        ax2.legend(fontsize=8, loc="upper left")
+
+        # Panel 3: Copy Number Frequency Distribution
+        ax3 = axes[1, 0]
+        max_cnt = max(max(her2_counts), max(cep17_counts), 2)
+        bins = np.arange(-0.5, max_cnt + 1.5, 1.0)
+        ax3.hist(her2_counts, bins=bins, alpha=0.75, color="#334155", edgecolor="#0f172a", label="HER2 Copy / Cell")
+        ax3.hist(cep17_counts, bins=bins, alpha=0.65, color="#ef4444", edgecolor="#991b1b", label="CEP17 Copy / Cell")
+        ax3.set_title("3. Intracellular Signal Copy-Number Distribution", fontsize=10.5, fontweight="bold")
+        ax3.set_xlabel("Signals per Nucleus")
+        ax3.set_ylabel("Number of Nuclei")
+        ax3.set_xticks(range(0, max_cnt + 1))
+        ax3.grid(axis="y", linestyle=":", alpha=0.5)
+        ax3.legend(fontsize=8.5)
+
+        # Panel 4: Detection Confidence Distribution
+        ax4 = axes[1, 1]
+        conf_groups = []
+        conf_labels = []
+        conf_colors = []
+        if cell_confs:
+            conf_groups.append(cell_confs)
+            conf_labels.append(f"Nuclei (n={len(cell_confs)})")
+            conf_colors.append("#16a34a")
+        if her2_confs:
+            conf_groups.append(her2_confs)
+            conf_labels.append(f"HER2 Dots (n={len(her2_confs)})")
+            conf_colors.append("#2563eb")
+        if cep17_confs:
+            conf_groups.append(cep17_confs)
+            conf_labels.append(f"CEP17 Dots (n={len(cep17_confs)})")
+            conf_colors.append("#dc2626")
+
+        if conf_groups:
+            bp = ax4.boxplot(conf_groups, tick_labels=conf_labels, patch_artist=True, widths=0.48)
+            for patch, col in zip(bp["boxes"], conf_colors):
+                patch.set_facecolor(col)
+                patch.set_alpha(0.55)
+            for median in bp["medians"]:
+                median.set_color("#0f172a")
+                median.set_linewidth(1.8)
+        ax4.set_title("4. Detection Confidence Distribution (Current Slide)", fontsize=10.5, fontweight="bold")
+        ax4.set_ylabel("Model Confidence Score (0–1)")
+        ax4.set_ylim(0.0, 1.05)
+        ax4.grid(axis="y", linestyle=":", alpha=0.5)
+
+        plt.tight_layout(rect=[0, 0, 1, 0.94])
+        fig.savefig(output_path, bbox_inches="tight")
+        plt.close(fig)
+        return output_path
