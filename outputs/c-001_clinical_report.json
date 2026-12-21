@@ -1,364 +1,342 @@
 {
     "patient_id": "c-001",
-    "total_cells": 30,
-    "total_her2": 183,
-    "total_cep17": 45,
-    "her2_cep17_ratio": 4.07,
-    "avg_her2_per_cell": 6.1,
-    "avg_cep17_per_cell": 1.5,
-    "status": "POSITIVE",
-    "asco_cap_group": "ASCO/CAP Group 1",
-    "cancer_type": "HER2-Positive Invasive Breast Carcinoma (Classical HER2 Gene Amplification)",
-    "clinical_interpretation": "Classical HER2 gene amplification confirmed (Ratio >= 2.0 and Avg HER2 >= 4.0/cell). Aggressive HER2-overexpressing subtype; eligible for anti-HER2 targeted therapy (e.g., Trastuzumab).",
+    "total_cells": 28,
+    "total_her2": 42,
+    "total_cep17": 39,
+    "her2_cep17_ratio": 1.08,
+    "avg_her2_per_cell": 1.5,
+    "avg_cep17_per_cell": 1.39,
+    "status": "NEGATIVE",
+    "asco_cap_group": "ASCO/CAP Group 5",
+    "cancer_type": "HER2-Negative Breast Carcinoma (Non-Amplified; Luminal or Triple-Negative pending ER/PR IHC)",
+    "clinical_interpretation": "No significant HER2 gene amplification detected (Ratio < 2.0 and Avg HER2 < 4.0/cell). Not eligible for classical anti-HER2 monotherapy; correlate with ER/PR receptor IHC to distinguish Luminal vs. Triple-Negative subtype.",
     "cell_breakdown": [
         {
             "cell_id": 1,
             "center": [
-                1015,
-                593
+                1176,
+                599
             ],
-            "her2_count": 5,
-            "cep17_count": 2,
-            "ratio": 2.5,
-            "confidence": 0.8973
+            "her2_count": 2,
+            "cep17_count": 1,
+            "ratio": 2.0,
+            "confidence": 0.9188
         },
         {
             "cell_id": 2,
             "center": [
-                807,
-                820
+                372,
+                387
             ],
-            "her2_count": 6,
-            "cep17_count": 1,
-            "ratio": 6.0,
-            "confidence": 0.8973
+            "her2_count": 2,
+            "cep17_count": 2,
+            "ratio": 1.0,
+            "confidence": 0.907
         },
         {
             "cell_id": 3,
             "center": [
-                1203,
-                1202
+                577,
+                819
             ],
-            "her2_count": 4,
+            "her2_count": 1,
             "cep17_count": 2,
-            "ratio": 2.0,
-            "confidence": 0.8665
+            "ratio": 0.5,
+            "confidence": 0.8881
         },
         {
             "cell_id": 4,
             "center": [
-                898,
-                312
+                728,
+                1270
             ],
-            "her2_count": 8,
-            "cep17_count": 1,
-            "ratio": 8.0,
-            "confidence": 0.8643
+            "her2_count": 1,
+            "cep17_count": 2,
+            "ratio": 0.5,
+            "confidence": 0.8839
         },
         {
             "cell_id": 5,
             "center": [
-                1097,
-                903
+                658,
+                674
             ],
-            "her2_count": 6,
+            "her2_count": 1,
             "cep17_count": 1,
-            "ratio": 6.0,
-            "confidence": 0.8607
+            "ratio": 1.0,
+            "confidence": 0.875
         },
         {
             "cell_id": 6,
             "center": [
-                878,
-                531
+                662,
+                959
             ],
-            "her2_count": 6,
+            "her2_count": 1,
             "cep17_count": 2,
-            "ratio": 3.0,
-            "confidence": 0.8451
+            "ratio": 0.5,
+            "confidence": 0.838
         },
         {
             "cell_id": 7,
             "center": [
-                661,
-                455
+                1332,
+                975
             ],
-            "her2_count": 5,
-            "cep17_count": 2,
-            "ratio": 2.5,
-            "confidence": 0.8359
+            "her2_count": 1,
+            "cep17_count": 1,
+            "ratio": 1.0,
+            "confidence": 0.8325
         },
         {
             "cell_id": 8,
             "center": [
-                1040,
-                1397
+                264,
+                986
             ],
-            "her2_count": 6,
-            "cep17_count": 1,
-            "ratio": 6.0,
-            "confidence": 0.8064
+            "her2_count": 2,
+            "cep17_count": 2,
+            "ratio": 1.0,
+            "confidence": 0.8147
         },
         {
             "cell_id": 9,
             "center": [
-                518,
-                1202
+                1358,
+                854
             ],
-            "her2_count": 6,
-            "cep17_count": 2,
-            "ratio": 3.0,
-            "confidence": 0.7958
+            "her2_count": 1,
+            "cep17_count": 1,
+            "ratio": 1.0,
+            "confidence": 0.805
         },
         {
             "cell_id": 10,
             "center": [
-                708,
-                1130
+                1348,
+                1382
             ],
-            "her2_count": 8,
-            "cep17_count": 2,
-            "ratio": 4.0,
-            "confidence": 0.7886
+            "her2_count": 1,
+            "cep17_count": 1,
+            "ratio": 1.0,
+            "confidence": 0.7935
         },
         {
             "cell_id": 11,
             "center": [
-                596,
-                927
+                109,
+                833
             ],
-            "her2_count": 7,
-            "cep17_count": 1,
-            "ratio": 7.0,
-            "confidence": 0.7827
+            "her2_count": 2,
+            "cep17_count": 2,
+            "ratio": 1.0,
+            "confidence": 0.7702
         },
         {
             "cell_id": 12,
             "center": [
-                413,
-                818
+                361,
+                782
             ],
-            "her2_count": 6,
-            "cep17_count": 2,
-            "ratio": 3.0,
-            "confidence": 0.7753
+            "her2_count": 2,
+            "cep17_count": 1,
+            "ratio": 2.0,
+            "confidence": 0.759
         },
         {
             "cell_id": 13,
             "center": [
-                1337,
-                268
+                354,
+                1166
             ],
-            "her2_count": 6,
+            "her2_count": 2,
             "cep17_count": 1,
-            "ratio": 6.0,
-            "confidence": 0.7735
+            "ratio": 2.0,
+            "confidence": 0.7541
         },
         {
             "cell_id": 14,
             "center": [
-                1370,
-                1060
+                153,
+                454
             ],
-            "her2_count": 5,
-            "cep17_count": 1,
-            "ratio": 5.0,
-            "confidence": 0.772
+            "her2_count": 2,
+            "cep17_count": 2,
+            "ratio": 1.0,
+            "confidence": 0.743
         },
         {
             "cell_id": 15,
             "center": [
-                125,
-                429
+                787,
+                1065
             ],
-            "her2_count": 6,
-            "cep17_count": 2,
-            "ratio": 3.0,
-            "confidence": 0.7678
+            "her2_count": 2,
+            "cep17_count": 1,
+            "ratio": 2.0,
+            "confidence": 0.7362
         },
         {
             "cell_id": 16,
             "center": [
-                429,
-                273
+                974,
+                649
             ],
-            "her2_count": 6,
-            "cep17_count": 2,
-            "ratio": 3.0,
-            "confidence": 0.7315
+            "her2_count": 2,
+            "cep17_count": 1,
+            "ratio": 2.0,
+            "confidence": 0.7353
         },
         {
             "cell_id": 17,
             "center": [
-                1351,
-                90
+                1087,
+                1064
             ],
-            "her2_count": 7,
-            "cep17_count": 1,
-            "ratio": 7.0,
-            "confidence": 0.6778
+            "her2_count": 2,
+            "cep17_count": 2,
+            "ratio": 1.0,
+            "confidence": 0.7293
         },
         {
             "cell_id": 18,
             "center": [
-                843,
-                1209
+                827,
+                279
             ],
-            "her2_count": 5,
+            "her2_count": 1,
             "cep17_count": 2,
-            "ratio": 2.5,
-            "confidence": 0.6764
+            "ratio": 0.5,
+            "confidence": 0.7284
         },
         {
             "cell_id": 19,
             "center": [
-                867,
-                691
+                906,
+                482
             ],
-            "her2_count": 8,
+            "her2_count": 2,
             "cep17_count": 2,
-            "ratio": 4.0,
-            "confidence": 0.6733
+            "ratio": 1.0,
+            "confidence": 0.7139
         },
         {
             "cell_id": 20,
             "center": [
-                1159,
-                99
+                908,
+                1152
             ],
-            "her2_count": 7,
+            "her2_count": 1,
             "cep17_count": 1,
-            "ratio": 7.0,
-            "confidence": 0.6668
+            "ratio": 1.0,
+            "confidence": 0.693
         },
         {
             "cell_id": 21,
             "center": [
-                1194,
-                1391
+                1369,
+                426
             ],
-            "her2_count": 7,
+            "her2_count": 1,
             "cep17_count": 1,
-            "ratio": 7.0,
-            "confidence": 0.6546
+            "ratio": 1.0,
+            "confidence": 0.692
         },
         {
             "cell_id": 22,
             "center": [
-                1234,
-                1028
+                637,
+                405
             ],
-            "her2_count": 6,
+            "her2_count": 1,
             "cep17_count": 1,
-            "ratio": 6.0,
-            "confidence": 0.613
+            "ratio": 1.0,
+            "confidence": 0.6901
         },
         {
             "cell_id": 23,
             "center": [
-                986,
-                1247
+                903,
+                1309
             ],
-            "her2_count": 7,
+            "her2_count": 1,
             "cep17_count": 1,
-            "ratio": 7.0,
-            "confidence": 0.6113
+            "ratio": 1.0,
+            "confidence": 0.6654
         },
         {
             "cell_id": 24,
             "center": [
-                933,
-                1060
+                180,
+                1401
             ],
-            "her2_count": 6,
-            "cep17_count": 2,
-            "ratio": 3.0,
-            "confidence": 0.6072
+            "her2_count": 2,
+            "cep17_count": 1,
+            "ratio": 2.0,
+            "confidence": 0.6637
         },
         {
             "cell_id": 25,
             "center": [
-                393,
-                668
+                1074,
+                1191
             ],
-            "her2_count": 5,
+            "her2_count": 2,
             "cep17_count": 1,
-            "ratio": 5.0,
-            "confidence": 0.5737
+            "ratio": 2.0,
+            "confidence": 0.6042
         },
         {
             "cell_id": 26,
             "center": [
-                1259,
-                785
+                908,
+                710
             ],
-            "her2_count": 5,
+            "her2_count": 2,
             "cep17_count": 2,
-            "ratio": 2.5,
-            "confidence": 0.5664
+            "ratio": 1.0,
+            "confidence": 0.6
         },
         {
             "cell_id": 27,
             "center": [
-                298,
-                915
+                1151,
+                743
             ],
-            "her2_count": 8,
-            "cep17_count": 2,
-            "ratio": 4.0,
-            "confidence": 0.5579
+            "her2_count": 1,
+            "cep17_count": 1,
+            "ratio": 1.0,
+            "confidence": 0.5991
         },
         {
             "cell_id": 28,
             "center": [
-                313,
-                708
+                208,
+                782
             ],
-            "her2_count": 7,
+            "her2_count": 1,
             "cep17_count": 1,
-            "ratio": 7.0,
-            "confidence": 0.5474
-        },
-        {
-            "cell_id": 29,
-            "center": [
-                496,
-                860
-            ],
-            "her2_count": 5,
-            "cep17_count": 2,
-            "ratio": 2.5,
-            "confidence": 0.5322
-        },
-        {
-            "cell_id": 30,
-            "center": [
-                1340,
-                1162
-            ],
-            "her2_count": 4,
-            "cep17_count": 1,
-            "ratio": 4.0,
-            "confidence": 0.4896
+            "ratio": 1.0,
+            "confidence": 0.5915
         }
     ],
     "engine": "yolo26",
     "engine_label": "Ultralytics YOLO26 (yolo26n-seg + yolo26n, NMS-Free E2E)",
-    "processing_time_sec": 1.605,
+    "processing_time_sec": 14.728,
     "image_metadata": {
         "height": 1500,
         "width": 1500,
         "channels": 3,
-        "mean_intensity": 234.66,
+        "mean_intensity": 234.46,
         "is_standard_dish_size": true
     },
-    "input_image": "c-001_sample_positive_patient_c001.png",
+    "input_image": "c-001_sample_negative_patient_c002.png",
     "quality_metrics": {
-        "mean_cell_confidence": 0.7169,
-        "mean_cell_area_px": 5003.3,
-        "mean_her2_confidence": 0.626,
-        "mean_cep17_confidence": 0.6449,
-        "mean_signal_snr": 3.29
+        "mean_cell_confidence": 0.7509,
+        "mean_cell_area_px": 4675.1,
+        "mean_her2_confidence": 0.6255,
+        "mean_cep17_confidence": 0.624,
+        "mean_signal_snr": 4.82
     },
     "yolo26_model_metrics": {
         "architecture": "Ultralytics YOLO26 (End-to-End NMS-Free, DFL-Free, STAL, ProgLoss)",
@@ -390,5 +368,5 @@
     "evaluation_metrics": {
         "has_ground_truth": false
     },
-    "execution_log": "==========================================================================\n      HER2 GENE COPY NUMBER AUTOMATED QUANTIFICATION SYSTEM (YOLO26)      \n     Two-Stage Deep Learning Pipeline & Quantitative Evaluation (v3.0)    \n==========================================================================\n[*] Patient ID     : c-001\n[*] Input Image    : F:\\CSIR\\csir project\\data\\c-001_sample_positive_patient_c001.png\n[*] Active Engine  : Ultralytics YOLO26 (yolo26n-seg + yolo26n, NMS-Free E2E)\n\n[Step 1/6] Loading and inspecting image...\n    - Dimensions    : 1500 x 1500 px\n    - Channels      : 3\n    - Mean Intensity: 234.66\n\n[Step 2/6] Preprocessing (illumination normalization + LAB-CLAHE)...\n\n[Step 3/6] Stage 1 YOLO26-seg nucleus segmentation (Top-100 cells)...\n    - Valid Diagnostically Relevant Nuclei Found: 30\n\n[Step 4/6] Stage 2 YOLO26 batched HER2 (black) & CEP17 (red) detection...\n    - Finished signal detection across 30 cells.\n\n[Step 5/6] Computing HER2/CEP17 ratio & performance metrics...\n\n[Step 6/6] Generating visual diagnostic & metric outputs...\n    - Saved Annotated Slide   : F:\\CSIR\\csir project\\outputs\\c-001_annotated_slide.png\n    - Saved Cropped Gallery   : F:\\CSIR\\csir project\\outputs\\c-001_cell_gallery.png\n    - Saved Figure 7 Stages   : F:\\CSIR\\csir project\\outputs\\c-001_figure7_stages.png\n    - Saved Analysis Graphs   : F:\\CSIR\\csir project\\outputs\\c-001_analysis_graphs.png\n    - Saved Clinical JSON     : F:\\CSIR\\csir project\\outputs\\c-001_clinical_report.json\n\n==========================================================================\n                    CLINICAL DIAGNOSTIC REPORT                        \n==========================================================================\n Patient ID            : c-001\n Detection Engine      : Ultralytics YOLO26 (yolo26n-seg + yolo26n, NMS-Free E2E)\n Total Analyzed Cells  : 30\n Sum HER2 (Black Dots) : 183\n Sum CEP17 (Red Dots)  : 45\n HER2 / CEP17 Ratio    : 4.07\n Avg HER2 Copy / Cell  : 6.1\n Diagnostic Status     : >>> POSITIVE <<< (ASCO/CAP Group 1)\n Cancer Classification : HER2-Positive Invasive Breast Carcinoma (Classical HER2 Gene Amplification)\n Processing Time       : 1.605 s\n Mean Cell Confidence  : 0.7169 | Mean Signal SNR: 3.29\n=========================================================================="
+    "execution_log": "==========================================================================\n      HER2 GENE COPY NUMBER AUTOMATED QUANTIFICATION SYSTEM (YOLO26)      \n     Two-Stage Deep Learning Pipeline & Quantitative Evaluation (v3.0)    \n==========================================================================\n[*] Patient ID     : c-001\n[*] Input Image    : F:\\CSIR\\csir project\\data\\c-001_sample_negative_patient_c002.png\n[*] Active Engine  : Ultralytics YOLO26 (yolo26n-seg + yolo26n, NMS-Free E2E)\n\n[Step 1/6] Loading and inspecting image...\n    - Dimensions    : 1500 x 1500 px\n    - Channels      : 3\n    - Mean Intensity: 234.46\n\n[Step 2/6] Preprocessing (illumination normalization)...\n\n[Step 3/6] Stage 1 YOLO26-seg nucleus segmentation (Top-100 cells)...\n    - Valid Diagnostically Relevant Nuclei Found: 28\n\n[Step 4/6] Stage 2 YOLO26 batched HER2 (black) & CEP17 (red) detection...\n    - Finished signal detection across 28 cells.\n\n[Step 5/6] Computing HER2/CEP17 ratio & performance metrics...\n\n[Step 6/6] Generating visual diagnostic & metric outputs...\n    - Saved Annotated Slide   : F:\\CSIR\\csir project\\outputs\\c-001_annotated_slide.png\n    - Saved Cropped Gallery   : F:\\CSIR\\csir project\\outputs\\c-001_cell_gallery.png\n    - Saved Figure 7 Stages   : F:\\CSIR\\csir project\\outputs\\c-001_figure7_stages.png\n    - Saved Analysis Graphs   : F:\\CSIR\\csir project\\outputs\\c-001_analysis_graphs.png\n    - Saved Clinical JSON     : F:\\CSIR\\csir project\\outputs\\c-001_clinical_report.json\n\n==========================================================================\n                    CLINICAL DIAGNOSTIC REPORT                        \n==========================================================================\n Patient ID            : c-001\n Detection Engine      : Ultralytics YOLO26 (yolo26n-seg + yolo26n, NMS-Free E2E)\n Total Analyzed Cells  : 28\n Sum HER2 (Black Dots) : 42\n Sum CEP17 (Red Dots)  : 39\n HER2 / CEP17 Ratio    : 1.08\n Avg HER2 Copy / Cell  : 1.5\n Diagnostic Status     : >>> NEGATIVE <<< (ASCO/CAP Group 5)\n Cancer Classification : HER2-Negative Breast Carcinoma (Non-Amplified; Luminal or Triple-Negative pending ER/PR IHC)\n Processing Time       : 14.728 s\n Mean Cell Confidence  : 0.7509 | Mean Signal SNR: 4.82\n=========================================================================="
 }

@@ -1,13 +1,12 @@
 """
 app.py
 Clinical Web Application for HER2 DISH Image Analysis & Live Microscope Scanner.
-- Optimized for low-memory cloud deployment (e.g. Render 512 MB free tier):
-  heavy deep-learning & Matplotlib graph generation run in isolated subprocesses
-  so peak RAM stays bounded and 100% of PyTorch memory is released after each run.
+- Optimized for both local workstations (full Ultralytics YOLO26 + OpenCV USB/WebRTC)
+  and 512 MB cloud deployments (Render Free Tier: lightweight Gunicorn worker,
+  isolated subprocess execution, automatic low-memory CV fallback under 512 MB).
 - Page 1 (`/`): Slide Analysis, Real Post-Analysis Matplotlib Graphs & Model Comparison
 - Page 2 (`/live-scan`): Real-Time Doctor Breast Tissue Scanner
-  Supports both Browser WebRTC Camera and Direct USB/System Microscope Camera (OpenCV).
-  Photo, file, and PDF uploads are strictly disabled on Page 2.
+  (Browser WebRTC Camera + Local USB/System OpenCV Camera; no photo/PDF uploads allowed).
 """
 
 import os
@@ -21,8 +20,6 @@ import traceback
 import threading
 import subprocess
 import importlib.util
-import cv2
-import numpy as np
 from flask import Flask, render_template, request, send_from_directory, jsonify
 from werkzeug.utils import secure_filename
 
@@ -51,7 +48,7 @@ for p in (current_dir, src_dir):
         sys.path.insert(0, p)
 
 app = Flask(__name__, template_folder="templates")
-app.config["MAX_CONTENT_LENGTH"] = 50 * 1024 * 1024  # 50 MB upload cap for cloud stability
+app.config["MAX_CONTENT_LENGTH"] = 50 * 1024 * 1024  # 50 MB upload cap
 
 DATA_DIR = os.path.join(current_dir, "data")
 OUTPUT_DIR = os.path.join(current_dir, "outputs")
@@ -64,6 +61,40 @@ _CAMERA_CAP = None
 _CAMERA_INDEX = None
 
 
+def _is_render_cloud() -> bool:
+    return str(os.environ.get("RENDER", "")).strip().lower() in {"1", "true", "yes"}
+
+
+def _get_container_memory_mb() -> int | None:
+    """Reads Linux cgroup memory limit in MB if running inside a container."""
+    for cgroup_path in (
+        "/sys/fs/cgroup/memory.max",
+        "/sys/fs/cgroup/memory/memory.limit_in_bytes",
+    ):
+        try:
+            if os.path.exists(cgroup_path):
+                with open(cgroup_path, "r", encoding="utf-8") as f:
+                    raw = f.read().strip()
+                if raw.isdigit():
+                    val_mb = int(raw) // (1024 * 1024)
+                    if 0 < val_mb < 1024 * 1024:
+                        return val_mb
+        except Exception:
+            pass
+    return None
+
+
+def _is_low_memory_cloud() -> bool:
+    """
+    True when running on a constrained cloud container (<= 768 MB RAM, e.g. Render 512 MB Free Tier)
+    where loading PyTorch + Ultralytics (~486 MB) alongside Gunicorn (~50 MB) triggers Linux cgroup OOM.
+    """
+    mem_mb = _get_container_memory_mb()
+    if mem_mb is not None:
+        return mem_mb <= 768
+    return _is_render_cloud()
+
+
 def _resolve_engine_fast(requested_engine: str = "auto") -> str:
     seg_w = os.path.join(MODELS_DIR, "yolo26_cell_seg.pt")
     det_w = os.path.join(MODELS_DIR, "yolo26_signal_det.pt")
@@ -74,10 +105,6 @@ def _resolve_engine_fast(requested_engine: str = "auto") -> str:
     if requested_engine == "yolo26":
         return "yolo26" if has_weights else "cv"
     return "yolo26" if has_weights else "cv"
-
-
-def _is_render_cloud() -> bool:
-    return str(os.environ.get("RENDER", "")).strip().lower() in {"1", "true", "yes"}
 
 
 def _subprocess_env() -> dict:
@@ -103,9 +130,8 @@ def _run_subprocess_with_fallback(
     requested_engine: str,
 ) -> tuple[int, str, str, str | None]:
     """
-    Execute inference/benchmark subprocess with strict timeout & OOM/runtime fallback
-    so Flask/Gunicorn never throws an unhandled HTTP 500 or 502.
-    Returns: (returncode, stdout, stderr, fallback_note)
+    Runs inference/benchmark in an isolated subprocess with bounded timeouts and automatic
+    CV fallback so Gunicorn never hits Render's 100s proxy timeout or OOMs the worker.
     """
     env = _subprocess_env()
     fallback_note = None
@@ -123,25 +149,10 @@ def _run_subprocess_with_fallback(
         if proc.returncode == 0:
             return proc.returncode, proc.stdout or "", proc.stderr or "", None
         primary_reason = f"exited with code {proc.returncode}"
-        print(
-            f"[WARN] Primary subprocess ({requested_engine}) failed ({primary_reason}): {(proc.stderr or proc.stdout or '')[-400:]}",
-            file=sys.stderr,
-            flush=True,
-        )
     except subprocess.TimeoutExpired:
         primary_reason = f"exceeded {primary_timeout}s cloud CPU limit"
-        print(
-            f"[WARN] Primary subprocess ({requested_engine}) timed out after {primary_timeout}s.",
-            file=sys.stderr,
-            flush=True,
-        )
     except Exception as exc:
         primary_reason = f"{type(exc).__name__}: {exc}"
-        print(
-            f"[WARN] Primary subprocess ({requested_engine}) raised {primary_reason}",
-            file=sys.stderr,
-            flush=True,
-        )
 
     if cmd_fallback and requested_engine == "yolo26":
         fallback_note = (
@@ -172,6 +183,8 @@ def _run_subprocess_with_fallback(
 
 
 def _get_or_open_camera(cam_index: int = 0):
+    import cv2
+
     global _CAMERA_CAP, _CAMERA_INDEX
     if _CAMERA_CAP is not None and _CAMERA_CAP.isOpened() and _CAMERA_INDEX == cam_index:
         return _CAMERA_CAP
@@ -180,7 +193,8 @@ def _get_or_open_camera(cam_index: int = 0):
             _CAMERA_CAP.release()
         except Exception:
             pass
-    cap = cv2.VideoCapture(cam_index, cv2.CAP_DSHOW)
+
+    cap = cv2.VideoCapture(cam_index, cv2.CAP_DSHOW) if os.name == "nt" else cv2.VideoCapture(cam_index)
     if not cap.isOpened():
         cap = cv2.VideoCapture(cam_index)
     if cap.isOpened():
@@ -206,7 +220,7 @@ def _release_camera():
         _CAMERA_INDEX = None
 
 
-def _analyze_live_frame_bgr(frame_bgr: np.ndarray, requested_engine: str = "auto") -> dict:
+def _analyze_live_frame_bgr(frame_bgr, requested_engine: str = "auto") -> dict:
     from preprocessing import ImagePreprocessor
     from ratio_analyzer import RatioAnalyzer
 
@@ -217,32 +231,37 @@ def _analyze_live_frame_bgr(frame_bgr: np.ndarray, requested_engine: str = "auto
 
     active_engine = _resolve_engine_fast(requested_engine)
     fallback_note = None
-    if _is_render_cloud() and requested_engine == "auto" and active_engine == "yolo26":
-        # On Render 512 MB free tier, keep in-process live WebRTC streaming on CV
-        # so the Gunicorn worker never loads PyTorch weights into its 512 MB RAM ceiling.
+    if _is_low_memory_cloud() and active_engine == "yolo26":
+        # Render Free Tier provides 512 MB RAM total; running PyTorch weights inside the live
+        # Gunicorn worker exceeds 512 MB and triggers OOM (HTTP 500/502). Route live frames to CV.
         active_engine = "cv"
-        fallback_note = "Cloud low-memory mode: live frame streaming uses Adaptive CV Engine."
+        fallback_note = "Cloud 512 MB RAM mode: live camera streaming uses Adaptive CV Engine."
 
     preprocessor = ImagePreprocessor(enable_flatfield=True, enable_clahe=False)
-    pp = preprocessor.preprocess(frame_bgr, compute_enhanced=(active_engine != "yolo26"), compute_od=(active_engine != "yolo26"))
+    pp = preprocessor.preprocess(
+        frame_bgr,
+        compute_enhanced=(active_engine != "yolo26"),
+        compute_od=(active_engine != "yolo26"),
+    )
 
     cells = None
     if active_engine == "yolo26":
         try:
             from yolo26_engine import YOLO26CellSegmenter, YOLO26SignalDetector
+
             segmenter = YOLO26CellSegmenter(
                 os.path.join(MODELS_DIR, "yolo26_cell_seg.pt"),
                 conf_thresh=0.38,
                 min_area=scaled_min_area,
+                keep_multiple_cached=True,
             )
             cells = segmenter.segment_nuclei(frame_bgr, top_k=100, preprocessed=pp)
-            del segmenter
             detector = YOLO26SignalDetector(
                 os.path.join(MODELS_DIR, "yolo26_signal_det.pt"),
                 conf_thresh=0.25,
+                keep_multiple_cached=True,
             )
             cells = detector.quantify_slide(frame_bgr, cells, preprocessed=pp)
-            del detector
         except Exception as exc:
             print(f"[WARN] Live-scan YOLO26 fallback to CV: {exc}", file=sys.stderr, flush=True)
             active_engine = "cv"
@@ -253,6 +272,7 @@ def _analyze_live_frame_bgr(frame_bgr: np.ndarray, requested_engine: str = "auto
     if cells is None:
         from cell_segmentation import CellSegmenter
         from signal_detector import SignalDetector
+
         segmenter = CellSegmenter(min_area=scaled_min_area)
         cells = segmenter.segment_nuclei(frame_bgr, top_k=100, preprocessed=pp)
         detector = SignalDetector()
@@ -279,7 +299,8 @@ def _analyze_live_frame_bgr(frame_bgr: np.ndarray, requested_engine: str = "auto
             ],
         })
 
-    gc.collect()
+    if _is_low_memory_cloud():
+        gc.collect()
     inference_ms = round((time.perf_counter() - t0) * 1000.0, 1)
 
     return {
@@ -303,16 +324,22 @@ def _analyze_live_frame_bgr(frame_bgr: np.ndarray, requested_engine: str = "auto
 
 @app.route("/health", methods=["GET"])
 def health():
-    return jsonify({"status": "ok", "engine": _resolve_engine_fast("auto")})
+    return jsonify({
+        "status": "ok",
+        "engine": _resolve_engine_fast("auto"),
+        "low_memory_cloud": _is_low_memory_cloud(),
+        "cgroup_memory_mb": _get_container_memory_mb(),
+    })
 
 
 @app.route("/", methods=["GET"])
 def index():
+    default_engine = "cv" if _is_low_memory_cloud() else _resolve_engine_fast("auto")
     return render_template(
         "index.html",
         report=None,
         benchmark=None,
-        selected_engine=_resolve_engine_fast("auto"),
+        selected_engine=default_engine,
         cache_bust=int(time.time()),
     )
 
@@ -343,13 +370,23 @@ def analyze():
     if not os.path.exists(img_path):
         analysis_error = f"Selected slide file was not found: {os.path.basename(img_path)}"
     else:
-        cmd = [
+        low_mem = _is_low_memory_cloud()
+        effective_engine = requested_engine
+        pre_note = None
+        if low_mem and requested_engine == "yolo26":
+            effective_engine = "cv"
+            pre_note = (
+                "Cloud 512 MB RAM Tier detected: automatically switched from PyTorch YOLO26 (~486 MB RAM) "
+                "to Adaptive CV Engine (~262 MB RAM) to prevent cloud Out-Of-Memory (500/502) errors."
+            )
+
+        cmd_primary = [
             sys.executable,
             main_script,
             "--image", img_path,
             "--patient_id", patient_id,
             "--top_cells", "100",
-            "--engine", requested_engine,
+            "--engine", effective_engine,
             "--output_dir", OUTPUT_DIR,
             "--quiet",
         ]
@@ -363,21 +400,22 @@ def analyze():
             "--output_dir", OUTPUT_DIR,
             "--quiet",
         ]
-        is_cloud = _is_render_cloud()
+
         rc, out_txt, err_txt, fallback_note = _run_subprocess_with_fallback(
-            cmd_primary=cmd,
-            cmd_fallback=cmd_cv,
-            primary_timeout=80 if is_cloud else 155,
-            fallback_timeout=75 if is_cloud else 120,
-            requested_engine=requested_engine,
+            cmd_primary=cmd_primary,
+            cmd_fallback=cmd_cv if effective_engine == "yolo26" else None,
+            primary_timeout=45 if _is_render_cloud() else 155,
+            fallback_timeout=35 if _is_render_cloud() else 120,
+            requested_engine=effective_engine,
         )
+        combined_note = pre_note or fallback_note
 
         if rc == 0 and os.path.exists(json_path):
             try:
                 with open(json_path, "r", encoding="utf-8") as f:
                     report = json.load(f)
-                if fallback_note:
-                    report["execution_log"] = f"[Notice] {fallback_note}\n\n" + report.get("execution_log", "")
+                if combined_note:
+                    report["execution_log"] = f"[Notice] {combined_note}\n\n" + report.get("execution_log", "")
             except Exception as exc:
                 analysis_error = f"Analysis output read error: {exc}"
         else:
@@ -402,24 +440,34 @@ def benchmark():
     summary_path = os.path.join(OUTPUT_DIR, "benchmark_summary.json")
     analysis_error = None
 
-    cmd = [sys.executable, eval_script, "--engine", requested_engine, "--quiet"]
+    low_mem = _is_low_memory_cloud()
+    effective_engine = requested_engine
+    pre_note = None
+    if low_mem and requested_engine == "yolo26":
+        effective_engine = "cv"
+        pre_note = (
+            "Cloud 512 MB RAM Tier detected: running 4-slide benchmark on Adaptive CV Engine "
+            "to keep memory safely under 512 MB."
+        )
+
+    cmd_primary = [sys.executable, eval_script, "--engine", effective_engine, "--quiet"]
     cmd_cv = [sys.executable, eval_script, "--engine", "cv", "--quiet"]
-    is_cloud = _is_render_cloud()
     rc, out_txt, err_txt, fallback_note = _run_subprocess_with_fallback(
-        cmd_primary=cmd,
-        cmd_fallback=cmd_cv,
-        primary_timeout=65 if is_cloud else 170,
-        fallback_timeout=95 if is_cloud else 120,
-        requested_engine=requested_engine,
+        cmd_primary=cmd_primary,
+        cmd_fallback=cmd_cv if effective_engine == "yolo26" else None,
+        primary_timeout=45 if _is_render_cloud() else 170,
+        fallback_timeout=40 if _is_render_cloud() else 120,
+        requested_engine=effective_engine,
     )
+    combined_note = pre_note or fallback_note
 
     summary = None
     if rc == 0 and os.path.exists(summary_path):
         try:
             with open(summary_path, "r", encoding="utf-8") as f:
                 summary = json.load(f)
-            if fallback_note:
-                summary["notice"] = fallback_note
+            if combined_note:
+                summary["notice"] = combined_note
         except Exception as exc:
             analysis_error = f"Benchmark output read error: {exc}"
     else:
@@ -449,7 +497,7 @@ def search_patient():
                 with open(json_path, "r", encoding="utf-8") as f:
                     report = json.load(f)
             except Exception as exc:
-                search_error = f"Saved scan report for '{query_id}' could not be read: {exc}"
+                search_error = f"Unable to read saved report for '{query_id}': {exc}"
         else:
             search_error = f"No saved scan found for Patient ID '{query_id}'."
     return render_template(
@@ -457,7 +505,7 @@ def search_patient():
         report=report,
         benchmark=None,
         search_error=search_error,
-        selected_engine=(report.get("engine") if report else _resolve_engine_fast("auto")),
+        selected_engine=(report.get("engine") if report else ("cv" if _is_low_memory_cloud() else _resolve_engine_fast("auto"))),
         cache_bust=int(time.time()),
     )
 
@@ -467,9 +515,11 @@ def search_patient():
 # =========================================================================
 @app.route("/live-scan", methods=["GET"])
 def live_scan():
+    active_engine = "cv" if _is_low_memory_cloud() else _resolve_engine_fast("auto")
     return render_template(
         "live_scan.html",
-        active_engine=_resolve_engine_fast("auto"),
+        active_engine=active_engine,
+        is_cloud=_is_render_cloud(),
     )
 
 
@@ -479,6 +529,9 @@ def api_live_scan_frame():
     Processes a live camera frame captured from the browser WebRTC camera stream.
     Rejects non-camera payloads.
     """
+    import cv2
+    import numpy as np
+
     payload = request.get_json(silent=True) or {}
     if payload.get("source_type") != "live_camera":
         return jsonify({"error": "Only live camera stream frames are accepted on Page 2."}), 400
@@ -508,8 +561,15 @@ def api_live_scan_frame():
 @app.route("/api/server_camera_frame", methods=["POST"])
 def api_server_camera_frame():
     """
-    Direct USB/System Microscope Camera capture via OpenCV (no browser WebRTC required).
+    Direct USB/System Microscope Camera capture via OpenCV (for local desktop execution).
     """
+    import cv2
+
+    if _is_render_cloud():
+        return jsonify({
+            "error": "Cloud server has no physical USB microscope camera. Use Browser Camera (WebRTC) on your device and grant camera permission."
+        }), 400
+
     payload = request.get_json(silent=True) or {}
     if payload.get("source_type") != "live_camera":
         return jsonify({"error": "Only live camera requests are allowed on Page 2."}), 400
@@ -562,7 +622,7 @@ def handle_file_too_large(_exc):
         benchmark=None,
         analysis_error="Uploaded file exceeds the 50 MB cloud limit. Please upload a smaller tile or PNG/TIFF crop.",
         selected_sample="",
-        selected_engine=_resolve_engine_fast("auto"),
+        selected_engine="cv" if _is_low_memory_cloud() else _resolve_engine_fast("auto"),
         cache_bust=int(time.time()),
     ), 413
 
@@ -572,15 +632,18 @@ def handle_unexpected_error(exc):
     traceback.print_exc()
     if request.path.startswith("/api/"):
         return jsonify({"error": f"{type(exc).__name__}: {exc}"}), 500
-    return render_template(
-        "index.html",
-        report=None,
-        benchmark=None,
-        analysis_error=f"Unexpected server error ({type(exc).__name__}): {exc}",
-        selected_sample="",
-        selected_engine=_resolve_engine_fast("auto"),
-        cache_bust=int(time.time()),
-    ), 500
+    try:
+        return render_template(
+            "index.html",
+            report=None,
+            benchmark=None,
+            analysis_error=f"Server notice ({type(exc).__name__}): {exc}",
+            selected_sample="",
+            selected_engine="cv" if _is_low_memory_cloud() else _resolve_engine_fast("auto"),
+            cache_bust=int(time.time()),
+        ), 500
+    except Exception:
+        return f"Server error ({type(exc).__name__}): {exc}", 500
 
 
 if __name__ == "__main__":

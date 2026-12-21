@@ -3,7 +3,7 @@ services:
     name: her2-dish-analyzer
     runtime: python
     plan: free
-    buildCommand: pip install -r requirements.txt
+    buildCommand: pip install --no-cache-dir -r requirements.txt
     startCommand: gunicorn app:app --workers 1 --threads 2 --timeout 180 --max-requests 25 --max-requests-jitter 5
     healthCheckPath: /health
     envVars:

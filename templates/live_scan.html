@@ -182,9 +182,13 @@
 
             <div class="controls-bar no-print">
                 <select id="cameraSourceMode" title="Camera Transport">
+                    {% if is_cloud %}
+                    <option value="webrtc" selected>Browser Camera (WebRTC)</option>
+                    {% else %}
                     <option value="auto" selected>Auto (Browser Camera &rarr; USB OpenCV)</option>
                     <option value="webrtc">Browser Camera (WebRTC)</option>
                     <option value="server">Direct USB / System Camera (OpenCV)</option>
+                    {% endif %}
                 </select>
                 <select id="cameraSelect" title="Select Camera Device"></select>
                 <select id="liveEngineSelect" title="Select Detection Model">
@@ -270,6 +274,8 @@
     <canvas id="captureCanvas" style="display:none;"></canvas>
 
     <script>
+        const IS_CLOUD = {{ 'true' if is_cloud else 'false' }};
+
         (function () {
             const btn = document.getElementById("dotsMenuBtn");
             const menu = document.getElementById("actionDropdown");
@@ -280,10 +286,17 @@
             }
             if (!window.isSecureContext && location.hostname !== "127.0.0.1" && location.hostname !== "localhost") {
                 const targetUrl = `${location.protocol}//127.0.0.1:${location.port || 5000}/live-scan`;
-                showCameraBanner(
-                    `Browser security blocks WebRTC cameras on <strong>${location.hostname}</strong>. ` +
-                    `Open <a href="${targetUrl}" style="color:#991b1b;font-weight:700;">${targetUrl}</a> or keep <strong>Auto</strong> mode to use the direct USB/OpenCV camera.`
-                );
+                if (IS_CLOUD) {
+                    showCameraBanner(
+                        `Browser security blocks WebRTC cameras on insecure origins. ` +
+                        `Please open this page over <strong>HTTPS</strong> to allow doctor camera access.`
+                    );
+                } else {
+                    showCameraBanner(
+                        `Browser security blocks WebRTC cameras on <strong>${location.hostname}</strong>. ` +
+                        `Open <a href="${targetUrl}" style="color:#991b1b;font-weight:700;">${targetUrl}</a> or keep <strong>Auto</strong> mode to use the direct USB/OpenCV camera.`
+                    );
+                }
             }
         })();
 
@@ -294,6 +307,7 @@
         let inFlight = false;
         let timerHandle = null;
         let liveHistory = [];
+        let consecutiveErrors = 0;
 
         function showCameraBanner(htmlMsg) {
             const b = document.getElementById("cameraErrorBanner");
@@ -307,8 +321,9 @@
             b.classList.remove("show");
         }
 
-        async function populateCameras() {
+        async function populateCameras(preferredDeviceId = "") {
             const select = document.getElementById("cameraSelect");
+            const prevValue = preferredDeviceId || select.value;
             select.innerHTML = "";
             if (navigator.mediaDevices && navigator.mediaDevices.enumerateDevices) {
                 try {
@@ -329,6 +344,9 @@
                 opt.dataset.index = "0";
                 opt.textContent = "Default Camera (Index 0)";
                 select.appendChild(opt);
+            } else if (prevValue) {
+                const hasMatch = Array.from(select.options).some(o => o.value === prevValue);
+                if (hasMatch) select.value = prevValue;
             }
         }
         populateCameras();
@@ -355,6 +373,43 @@
             throw lastErr || new Error("Failed to open browser camera.");
         }
 
+        async function waitForVideoReady(video, timeoutMs = 4500) {
+            if (video.readyState >= 1 && video.videoWidth > 0 && video.videoHeight > 0) {
+                await video.play();
+                return;
+            }
+            await new Promise((resolve, reject) => {
+                let done = false;
+                const timer = setTimeout(() => {
+                    if (!done) {
+                        done = true;
+                        cleanup();
+                        reject(new Error("Camera stream started but produced no video frames."));
+                    }
+                }, timeoutMs);
+                function onReady() {
+                    if (!done && video.videoWidth > 0 && video.videoHeight > 0) {
+                        done = true;
+                        cleanup();
+                        resolve();
+                    }
+                }
+                function cleanup() {
+                    clearTimeout(timer);
+                    video.removeEventListener("loadedmetadata", onReady);
+                    video.removeEventListener("loadeddata", onReady);
+                    video.removeEventListener("canplay", onReady);
+                }
+                video.addEventListener("loadedmetadata", onReady);
+                video.addEventListener("loadeddata", onReady);
+                video.addEventListener("canplay", onReady);
+                video.play().catch(() => {});
+            });
+            if (video.paused) {
+                await video.play();
+            }
+        }
+
         async function startLiveScanner() {
             clearCameraBanner();
             await stopLiveScanner();
@@ -364,7 +419,7 @@
             const devId = camSelect.value;
             const selectedIndex = camSelect.selectedIndex >= 0 ? camSelect.selectedIndex : 0;
 
-            if (mode === "webrtc" || mode === "auto") {
+            if (mode === "webrtc" || mode === "auto" || IS_CLOUD) {
                 try {
                     mediaStream = await openBrowserCamera(devId);
                     activeTransport = "webrtc";
@@ -373,17 +428,24 @@
                     srvImg.style.display = "none";
                     video.style.display = "block";
                     video.srcObject = mediaStream;
-                    await video.play();
-                    await populateCameras();
+                    await waitForVideoReady(video);
+                    await populateCameras(devId);
 
                     activateScanUI("LIVE SCANNING (WEBRTC)");
                     return;
                 } catch (err) {
-                    if (mode === "webrtc") {
-                        showCameraBanner(`<strong>Browser Camera Error:</strong> ${err.message}. Try switching Camera Transport to <strong>Auto</strong> or <strong>Direct USB / System Camera (OpenCV)</strong>.`);
+                    if (mediaStream) {
+                        mediaStream.getTracks().forEach(t => t.stop());
+                        mediaStream = null;
+                    }
+                    if (mode === "webrtc" || IS_CLOUD) {
+                        const cloudHint = IS_CLOUD
+                            ? "Ensure browser camera permission is allowed for this HTTPS site and no other app is locking the webcam."
+                            : "Try switching Camera Transport to <strong>Auto</strong> or <strong>Direct USB / System Camera (OpenCV)</strong>.";
+                        showCameraBanner(`<strong>Browser Camera Error:</strong> ${err.message}. ${cloudHint}`);
                         return;
                     }
-                    // Auto fallback to direct OpenCV USB/System camera
+                    // Auto fallback locally to direct OpenCV USB/System camera
                 }
             }
 
@@ -418,6 +480,7 @@
         }
 
         function activateScanUI(badgeLabel) {
+            consecutiveErrors = 0;
             liveHistory = [];
             drawLiveTrend();
             document.getElementById("placeholderMsg").style.display = "none";
@@ -489,7 +552,7 @@
             inFlight = true;
 
             try {
-                let resp, res;
+                let resp, res = {};
                 if (activeTransport === "server") {
                     const camSelect = document.getElementById("cameraSelect");
                     const selectedIndex = camSelect.selectedIndex >= 0 ? camSelect.selectedIndex : 0;
@@ -498,7 +561,7 @@
                         headers: { "Content-Type": "application/json" },
                         body: JSON.stringify({ source_type: "live_camera", camera_index: selectedIndex, engine: engine })
                     });
-                    res = await resp.json();
+                    try { res = await resp.json(); } catch (_) { res = {}; }
                     if (resp.ok && res.frame_image) {
                         document.getElementById("serverVideoImg").src = res.frame_image;
                     }
@@ -519,15 +582,33 @@
                         headers: { "Content-Type": "application/json" },
                         body: JSON.stringify({ source_type: "live_camera", engine: engine, frame: dataUrl })
                     });
-                    res = await resp.json();
+                    try { res = await resp.json(); } catch (_) { res = {}; }
                 }
 
                 if (resp && resp.ok) {
+                    consecutiveErrors = 0;
+                    clearCameraBanner();
                     drawLiveOverlay(res);
                     updateLiveHud(res);
+                } else {
+                    consecutiveErrors += 1;
+                    const errMsg = res.error || `Detection server returned HTTP ${resp ? resp.status : "error"}.`;
+                    showCameraBanner(`<strong>Live Detection Error:</strong> ${errMsg}`);
+                    if (consecutiveErrors >= 3) {
+                        await stopLiveScanner();
+                        showCameraBanner(`<strong>Live Scanner Stopped:</strong> ${errMsg}`);
+                        return;
+                    }
                 }
             } catch (e) {
+                consecutiveErrors += 1;
                 console.warn("Live scan frame error:", e);
+                showCameraBanner(`<strong>Live Stream Communication Error:</strong> ${e.message}`);
+                if (consecutiveErrors >= 3) {
+                    await stopLiveScanner();
+                    showCameraBanner(`<strong>Live Scanner Stopped:</strong> ${e.message}`);
+                    return;
+                }
             } finally {
                 inFlight = false;
                 scheduleNextFrame();
@@ -580,7 +661,8 @@
         }
 
         function updateLiveHud(res) {
-            document.getElementById("latencyBadge").textContent = `${res.inference_ms} ms (${res.engine.toUpperCase()})`;
+            const noteText = res.fallback_note ? " • Cloud CV Safe Mode" : "";
+            document.getElementById("latencyBadge").textContent = `${res.inference_ms} ms (${res.engine.toUpperCase()})${noteText}`;
             document.getElementById("valCells").textContent = res.total_cells;
             document.getElementById("valRatio").textContent = res.her2_cep17_ratio;
             document.getElementById("valHer2").textContent = res.total_her2;

@@ -33,10 +33,10 @@ except ImportError:
 _MODEL_CACHE: Dict[str, Any] = {}
 
 
-def _get_cached_model(weights_path: str):
+def _get_cached_model(weights_path: str, keep_multiple: bool = False):
     if weights_path not in _MODEL_CACHE:
-        # Keep only 1 YOLO26 model resident in RAM at a time to stay well under 512 MB cloud limits
-        if _MODEL_CACHE:
+        # Keep only 1 YOLO26 model resident in RAM during batch runs to stay under low-memory cloud limits
+        if not keep_multiple and _MODEL_CACHE:
             _MODEL_CACHE.clear()
             gc.collect()
         _MODEL_CACHE[weights_path] = YOLO(weights_path)
@@ -56,6 +56,7 @@ class YOLO26CellSegmenter:
         min_area: int = 500,
         max_area: int = 16000,
         border_margin: int = 14,
+        keep_multiple_cached: bool = False,
     ):
         if not HAS_ULTRALYTICS:
             raise ImportError("ultralytics package is required for YOLO26 inference.")
@@ -68,7 +69,7 @@ class YOLO26CellSegmenter:
         self.min_area = min_area
         self.max_area = max_area
         self.border_margin = border_margin
-        self.model = _get_cached_model(weights_path)
+        self.model = _get_cached_model(weights_path, keep_multiple=keep_multiple_cached)
 
     def segment_nuclei(
         self,
@@ -228,6 +229,7 @@ class YOLO26SignalDetector:
         conf_thresh: float = 0.25,
         imgsz: int = 160,
         crop_pad: int = 6,
+        keep_multiple_cached: bool = False,
     ):
         if not HAS_ULTRALYTICS:
             raise ImportError("ultralytics package is required for YOLO26 inference.")
@@ -238,7 +240,7 @@ class YOLO26SignalDetector:
         self.conf_thresh = conf_thresh
         self.imgsz = imgsz
         self.crop_pad = crop_pad
-        self.model = _get_cached_model(weights_path)
+        self.model = _get_cached_model(weights_path, keep_multiple=keep_multiple_cached)
 
     @staticmethod
     def _dedup_signals(signals: List[Dict[str, Any]], min_sep: float = 4.0) -> List[Dict[str, Any]]:

@@ -1,27 +1,27 @@
 {
-    "engine": "yolo26",
-    "engine_label": "Ultralytics YOLO26 (yolo26n-seg + yolo26n, NMS-Free E2E)",
+    "engine": "cv",
+    "engine_label": "Adaptive CV Pipeline (OD Watershed + Peak Splitting)",
     "num_slides": 4,
     "total_cells_evaluated": 115,
     "aggregate_metrics": {
         "segmentation_f1_pct": 100.0,
-        "segmentation_mean_iou": 0.8884,
-        "overall_signal_accuracy_pct": 100.0,
+        "segmentation_mean_iou": 0.9516,
+        "overall_signal_accuracy_pct": 97.53,
         "her2_black_precision_pct": 100.0,
-        "her2_black_recall_pct": 100.0,
-        "her2_black_f1_pct": 100.0,
-        "her2_black_count_error_pct": 0.0,
+        "her2_black_recall_pct": 96.7,
+        "her2_black_f1_pct": 98.32,
+        "her2_black_count_error_pct": 3.3,
         "cep17_red_precision_pct": 100.0,
         "cep17_red_recall_pct": 100.0,
         "cep17_red_f1_pct": 100.0,
         "cep17_red_count_error_pct": 0.0,
         "clinical_status_concordance_pct": 100.0,
-        "avg_time_per_slide_sec": 1.677
+        "avg_time_per_slide_sec": 2.931
     },
     "aggregate_confusion_matrix": {
-        "pred_black_gt_black": 545,
+        "pred_black_gt_black": 527,
         "pred_black_gt_red": 0,
-        "pred_black_gt_fn": 0,
+        "pred_black_gt_fn": 18,
         "pred_red_gt_black": 0,
         "pred_red_gt_red": 183,
         "pred_red_gt_fn": 0,
@@ -31,14 +31,14 @@
     },
     "aggregate_counting_deviations": {
         "her2_black": {
-            "mean": 0.0,
-            "std": 0.0,
-            "within_1_pct": 100.0,
-            "exact_pct": 100.0,
+            "mean": -0.1565,
+            "std": 0.4084,
+            "within_1_pct": 98.26,
+            "exact_pct": 86.09,
             "histogram": {
-                "-2": 0,
-                "-1": 0,
-                "0": 115,
+                "-2": 2,
+                "-1": 14,
+                "0": 99,
                 "+1": 0,
                 "+2": 0
             }
@@ -62,7 +62,7 @@
             "wsi_id": 1,
             "file": "sample_borderline_patient_c003.png",
             "mode": "borderline",
-            "time_sec": 3.421,
+            "time_sec": 3.258,
             "segmentation": {
                 "gt_cells": 25,
                 "pred_cells": 25,
@@ -72,23 +72,23 @@
                 "precision_pct": 100.0,
                 "recall_pct": 100.0,
                 "f1_pct": 100.0,
-                "mean_iou": 0.8971
+                "mean_iou": 0.9498
             },
             "signal_detection": {
-                "overall_accuracy_pct": 100.0,
+                "overall_accuracy_pct": 97.84,
                 "overall_precision_pct": 100.0,
-                "overall_recall_pct": 100.0,
-                "overall_f1_pct": 100.0,
+                "overall_recall_pct": 97.84,
+                "overall_f1_pct": 98.91,
                 "her2_black": {
                     "gt_count": 89,
-                    "pred_count": 89,
-                    "tp": 89,
+                    "pred_count": 86,
+                    "tp": 86,
                     "fp": 0,
-                    "fn": 0,
+                    "fn": 3,
                     "precision_pct": 100.0,
-                    "recall_pct": 100.0,
-                    "f1_pct": 100.0,
-                    "count_error_pct": 0.0
+                    "recall_pct": 96.63,
+                    "f1_pct": 98.29,
+                    "count_error_pct": 3.37
                 },
                 "cep17_red": {
                     "gt_count": 50,
@@ -102,9 +102,9 @@
                     "count_error_pct": 0.0
                 },
                 "confusion_matrix": {
-                    "pred_black_gt_black": 89,
+                    "pred_black_gt_black": 86,
                     "pred_black_gt_red": 0,
-                    "pred_black_gt_fn": 0,
+                    "pred_black_gt_fn": 3,
                     "pred_red_gt_black": 0,
                     "pred_red_gt_red": 50,
                     "pred_red_gt_fn": 0,
@@ -115,8 +115,8 @@
             },
             "clinical_concordance": {
                 "gt_ratio": 1.78,
-                "pred_ratio": 1.78,
-                "ratio_abs_error": 0.0,
+                "pred_ratio": 1.72,
+                "ratio_abs_error": 0.06,
                 "gt_status": "NEGATIVE",
                 "pred_status": "NEGATIVE",
                 "status_concordant": true
@@ -126,7 +126,7 @@
             "wsi_id": 2,
             "file": "sample_negative_patient_c002.png",
             "mode": "negative",
-            "time_sec": 1.108,
+            "time_sec": 2.665,
             "segmentation": {
                 "gt_cells": 28,
                 "pred_cells": 28,
@@ -136,7 +136,7 @@
                 "precision_pct": 100.0,
                 "recall_pct": 100.0,
                 "f1_pct": 100.0,
-                "mean_iou": 0.8734
+                "mean_iou": 0.9367
             },
             "signal_detection": {
                 "overall_accuracy_pct": 100.0,
@@ -190,7 +190,7 @@
             "wsi_id": 3,
             "file": "sample_positive_patient_c001.png",
             "mode": "positive",
-            "time_sec": 1.065,
+            "time_sec": 2.862,
             "segmentation": {
                 "gt_cells": 30,
                 "pred_cells": 30,
@@ -200,23 +200,23 @@
                 "precision_pct": 100.0,
                 "recall_pct": 100.0,
                 "f1_pct": 100.0,
-                "mean_iou": 0.8933
+                "mean_iou": 0.9636
             },
             "signal_detection": {
-                "overall_accuracy_pct": 100.0,
+                "overall_accuracy_pct": 97.81,
                 "overall_precision_pct": 100.0,
-                "overall_recall_pct": 100.0,
-                "overall_f1_pct": 100.0,
+                "overall_recall_pct": 97.81,
+                "overall_f1_pct": 98.89,
                 "her2_black": {
                     "gt_count": 183,
-                    "pred_count": 183,
-                    "tp": 183,
+                    "pred_count": 178,
+                    "tp": 178,
                     "fp": 0,
-                    "fn": 0,
+                    "fn": 5,
                     "precision_pct": 100.0,
-                    "recall_pct": 100.0,
-                    "f1_pct": 100.0,
-                    "count_error_pct": 0.0
+                    "recall_pct": 97.27,
+                    "f1_pct": 98.61,
+                    "count_error_pct": 2.73
                 },
                 "cep17_red": {
                     "gt_count": 45,
@@ -230,9 +230,9 @@
                     "count_error_pct": 0.0
                 },
                 "confusion_matrix": {
-                    "pred_black_gt_black": 183,
+                    "pred_black_gt_black": 178,
                     "pred_black_gt_red": 0,
-                    "pred_black_gt_fn": 0,
+                    "pred_black_gt_fn": 5,
                     "pred_red_gt_black": 0,
                     "pred_red_gt_red": 45,
                     "pred_red_gt_fn": 0,
@@ -243,8 +243,8 @@
             },
             "clinical_concordance": {
                 "gt_ratio": 4.07,
-                "pred_ratio": 4.07,
-                "ratio_abs_error": 0.0,
+                "pred_ratio": 3.96,
+                "ratio_abs_error": 0.11,
                 "gt_status": "POSITIVE",
                 "pred_status": "POSITIVE",
                 "status_concordant": true
@@ -254,7 +254,7 @@
             "wsi_id": 4,
             "file": "sample_varied_stain_c004.png",
             "mode": "varied_positive",
-            "time_sec": 1.113,
+            "time_sec": 2.938,
             "segmentation": {
                 "gt_cells": 32,
                 "pred_cells": 32,
@@ -264,23 +264,23 @@
                 "precision_pct": 100.0,
                 "recall_pct": 100.0,
                 "f1_pct": 100.0,
-                "mean_iou": 0.8899
+                "mean_iou": 0.9564
             },
             "signal_detection": {
-                "overall_accuracy_pct": 100.0,
+                "overall_accuracy_pct": 96.43,
                 "overall_precision_pct": 100.0,
-                "overall_recall_pct": 100.0,
-                "overall_f1_pct": 100.0,
+                "overall_recall_pct": 96.43,
+                "overall_f1_pct": 98.18,
                 "her2_black": {
                     "gt_count": 231,
-                    "pred_count": 231,
-                    "tp": 231,
+                    "pred_count": 221,
+                    "tp": 221,
                     "fp": 0,
-                    "fn": 0,
+                    "fn": 10,
                     "precision_pct": 100.0,
-                    "recall_pct": 100.0,
-                    "f1_pct": 100.0,
-                    "count_error_pct": 0.0
+                    "recall_pct": 95.67,
+                    "f1_pct": 97.79,
+                    "count_error_pct": 4.33
                 },
                 "cep17_red": {
                     "gt_count": 49,
@@ -294,9 +294,9 @@
                     "count_error_pct": 0.0
                 },
                 "confusion_matrix": {
-                    "pred_black_gt_black": 231,
+                    "pred_black_gt_black": 221,
                     "pred_black_gt_red": 0,
-                    "pred_black_gt_fn": 0,
+                    "pred_black_gt_fn": 10,
                     "pred_red_gt_black": 0,
                     "pred_red_gt_red": 49,
                     "pred_red_gt_fn": 0,
@@ -307,40 +307,13 @@
             },
             "clinical_concordance": {
                 "gt_ratio": 4.71,
-                "pred_ratio": 4.71,
-                "ratio_abs_error": 0.0,
+                "pred_ratio": 4.51,
+                "ratio_abs_error": 0.2,
                 "gt_status": "POSITIVE",
                 "pred_status": "POSITIVE",
                 "status_concordant": true
             }
         }
     ],
-    "yolo26_model_metrics": {
-        "architecture": "Ultralytics YOLO26 (End-to-End NMS-Free, DFL-Free, STAL, ProgLoss)",
-        "device": "cpu",
-        "stage1_cell_segmentation": {
-            "base_model": "yolo26n-seg.pt",
-            "weights_path": "models/yolo26_cell_seg.pt",
-            "epochs": 25,
-            "imgsz": 640,
-            "train_time_sec": 511.01,
-            "test_box_precision": 0.8508,
-            "test_box_recall": 0.9507,
-            "test_box_map50": 0.9491,
-            "test_mask_map50": 0.9491,
-            "test_mask_map50_95": 0.7242
-        },
-        "stage2_signal_detection": {
-            "base_model": "yolo26n.pt",
-            "weights_path": "models/yolo26_signal_det.pt",
-            "epochs": 30,
-            "imgsz": 160,
-            "train_time_sec": 510.54,
-            "test_precision": 0.9975,
-            "test_recall": 1.0,
-            "test_map50": 1.0,
-            "test_map50_95": 0.7682
-        }
-    },
-    "execution_log": "====================================================================================\n         HER2 DISH PIPELINE BENCHMARK & ACCURACY EVALUATION SUITE          \n Engine: Ultralytics YOLO26 (yolo26n-seg + yolo26n, NMS-Free E2E)\n====================================================================================\nWSI 1 (borderline     ) | Cell F1: 100.00% (IoU 0.897) | Sig Acc: 100.00% | Red Err:  0.00% | Black Err:  0.00% | Time: 3.42s\nWSI 2 (negative       ) | Cell F1: 100.00% (IoU 0.873) | Sig Acc: 100.00% | Red Err:  0.00% | Black Err:  0.00% | Time: 1.11s\nWSI 3 (positive       ) | Cell F1: 100.00% (IoU 0.893) | Sig Acc: 100.00% | Red Err:  0.00% | Black Err:  0.00% | Time: 1.06s\nWSI 4 (varied_positive) | Cell F1: 100.00% (IoU 0.890) | Sig Acc: 100.00% | Red Err:  0.00% | Black Err:  0.00% | Time: 1.11s\n------------------------------------------------------------------------------------\n                         AGGREGATE BENCHMARK METRICS                          \n------------------------------------------------------------------------------------\n Slides Evaluated           : 4 (115 nuclei)\n Cell Segmentation          : F1 = 100.0% | Mean IoU = 0.8884\n Overall Signal Accuracy    : 100.0%\n HER2 (Black) Detection     : P = 100.0% | R = 100.0% | F1 = 100.0% | Err = 0.0%\n CEP17 (Red) Detection      : P = 100.0% | R = 100.0% | F1 = 100.0% | Err = 0.0%\n Per-Cell Dev (HER2 Black)  : Mean = 0.0 | SD = 0.0 | Within +-1 = 100.0%\n Per-Cell Dev (CEP17 Red)   : Mean = 0.0 | SD = 0.0 | Within +-1 = 100.0%\n Clinical Status Concordance: 100.0%\n Avg Inference Speed        : 1.677 sec / 1500x1500 slide\n===================================================================================="
+    "execution_log": "====================================================================================\n         HER2 DISH PIPELINE BENCHMARK & ACCURACY EVALUATION SUITE          \n Engine: Adaptive CV Pipeline (OD Watershed + Peak Splitting)\n====================================================================================\nWSI 1 (borderline     ) | Cell F1: 100.00% (IoU 0.950) | Sig Acc:  97.84% | Red Err:  0.00% | Black Err:  3.37% | Time: 3.26s\nWSI 2 (negative       ) | Cell F1: 100.00% (IoU 0.937) | Sig Acc: 100.00% | Red Err:  0.00% | Black Err:  0.00% | Time: 2.67s\nWSI 3 (positive       ) | Cell F1: 100.00% (IoU 0.964) | Sig Acc:  97.81% | Red Err:  0.00% | Black Err:  2.73% | Time: 2.86s\nWSI 4 (varied_positive) | Cell F1: 100.00% (IoU 0.956) | Sig Acc:  96.43% | Red Err:  0.00% | Black Err:  4.33% | Time: 2.94s\n------------------------------------------------------------------------------------\n                         AGGREGATE BENCHMARK METRICS                          \n------------------------------------------------------------------------------------\n Slides Evaluated           : 4 (115 nuclei)\n Cell Segmentation          : F1 = 100.0% | Mean IoU = 0.9516\n Overall Signal Accuracy    : 97.53%\n HER2 (Black) Detection     : P = 100.0% | R = 96.7% | F1 = 98.32% | Err = 3.3%\n CEP17 (Red) Detection      : P = 100.0% | R = 100.0% | F1 = 100.0% | Err = 0.0%\n Per-Cell Dev (HER2 Black)  : Mean = -0.1565 | SD = 0.4084 | Within +-1 = 98.26%\n Per-Cell Dev (CEP17 Red)   : Mean = 0.0 | SD = 0.0 | Within +-1 = 100.0%\n Clinical Status Concordance: 100.0%\n Avg Inference Speed        : 2.931 sec / 1500x1500 slide\n===================================================================================="
 }
