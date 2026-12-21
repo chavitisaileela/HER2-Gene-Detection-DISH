@@ -3,7 +3,7 @@
 **CSIR-Fourth Paradigm Institute (CSIR-4PI) Internship Project**  
 *Author:* Chaviti Sai Leela  
 *Repository:* [https://github.com/chavitisaileela/HER2-Gene-Detection-DISH](https://github.com/chavitisaileela/HER2-Gene-Detection-DISH)
-
+*Deploy:* [https://her2-dish-analyzer.onrender.com](https://her2-dish-analyzer.onrender.com)
 ---
 
 ## 1. Project Overview & References
